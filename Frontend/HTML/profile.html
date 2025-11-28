@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile information</title>
+    <link rel="stylesheet" href="/Frontend/CSS/profile.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <!-- Logo Section -->
+        <div class="sidebar-header">
+          <div class="logo-icon">
+            <img src="/Frontend/IMAGES/logo.png" class="actual-logo">
+          </div>
+          <h1>E-Capstone</h1>
+        </div>
+
+        <!-- Search removed per request -->
+
+        <!-- Navigation Menu -->
+        <nav class="menu">
+          <!-- Home -->
+          <a href="/Frontend/HTML/homePage.html" class="menu-item active large">
+            <img src="/Frontend/IMAGES/HomeIcon.png" class="menu-icon" />
+            <span>Home</span>
+          </a>
+
+          <!-- Submission (Collapsible) -->
+          <div class="menu-item dropdown-toggle large">
+            <img src="/Frontend/IMAGES/MenuIcon.png" class="menu-icon">
+            <span>Submission</span>
+            <span class="triangle">&#9654;</span>
+          </div>
+
+          <div class="submenu">
+            <a href="/Frontend/HTML/Submission/applicationDevelopment.html" class="submenu-item">
+              <img src="/Frontend/IMAGES/AppdevIcon.png" class="submenu-icon">
+              Application Development
+            </a>
+            <a href="/Frontend/HTML/Submission/webApplication.html" class="submenu-item">
+              <img src="/Frontend/IMAGES/WebapplicaitonIcon.png" class="submenu-icon">
+              Web Application
+            </a>
+            <a href="/Frontend/HTML/Submission/gameDevelopment.html" class="submenu-item">
+              <img src="/Frontend//IMAGES/GamedevIcon.png" class="submenu-icon">
+              Game Development
+            </a>
+            <a href="/Frontend/HTML/Submission/internetofThings.html" class="submenu-item">
+              <img src="/Frontend/IMAGES/iot.png" class="submenu-icon">
+              Internet of Things
+            </a>
+          </div>
+
+          <!-- Management (Collapsible) -->
+          <div class="menu-item dropdown-toggle large">
+            <img src="/Frontend/IMAGES/MenuIcon.png" class="menu-icon">
+            <span>Management</span>
+            <span class="triangle">&#9654;</span>
+          </div>
+
+          <div class="submenu">
+            <a href="/Frontend/HTML/Management/AppdevData.html" class="submenu-item">
+              <img src="/Frontend/IMAGES/folder.png" class="submenu-icon" />
+              Application Development
+            </a>
+            <a href="/Frontend/HTML/Management/webappData.html" class="submenu-item">
+              <img src="/Frontend/IMAGES/folder.png" class="submenu-icon" />
+              Web Application
+            </a>
+            <a href="/Frontend/HTML/Management/gamedevData.html" class="submenu-item">
+              <img src="/Frontend/IMAGES/folder.png"class="submenu-icon" />
+              Game Development
+            </a>
+            <a href="/Frontend/HTML/Management/InternetofThingsData.html" class="submenu-item">
+              <img src="/Frontend/IMAGES/folder.png" class="submenu-icon" />
+              Internet of Things
+            </a>
+          </div>
+        </nav>
+
+        <!-- Profile Section (Bottom) -->
+        <div class="profile-section">
+          <a href="#" class="profile-btn">
+            <div class="profile-info">
+              <img
+                src="/Frontend/IMAGES/user.png"
+                alt="Profile Logo"
+                class="profile-pic"
+              />
+              <div class="profile-texts">
+                <span class="profile-text">Profile Information</span>
+                <span class="profile-label">Admin</span>
+              </div>
+            </div>
+          </a>
+        </div>
+
+        <!-- Replace this in homepage -->
+        <div class="profile-section">
+          <button id="logoutBtn" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        <!-- Header / Topbar -->
+        <header class="topbar">
+          <button class="menu-toggle" id="menuToggle">
+            <i class="fas fa-bars"></i>
+          </button>
+
+          <h2 class="page-title">Profile information</h2>
+
+          <div class="header-actions">
+            <button class="icon-btn notification-btn">
+              <i class="fas fa-bell"></i>
+              <span class="badge">3</span>
+            </button>
+          </div>
+        </header>
+
+    <!-- Content Area -->
+<div class="content-area">
+  <div class="profile-card">
+    <div class="profile-header">
+      <div class="avatar-container">
+        <!-- Profile Photo -->
+           <input type="file" id="profilePhoto" accept="image/*" style="display: none;">
+        <div class="profile-avatar-circle" id="profileAvatarCircle">
+          <img src="" alt="Profile" class="profile-avatar-image" id="profileAvatarImage" style="display: none;">
+          <div class="default-circle">
+            <i class="fas fa-user"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-info-section">
+      <div class="info-grid">
+        <div class="info-field">
+          <label>Fullname</label>
+          <input type="text" id="Fullname" value="" readonly>
+        </div>
+        <div class="info-field">
+          <label>Email</label>
+          <input type="text" id="email" value="" readonly>
+        </div>
+        <div class="info-field">
+          <label>ID number</label>
+          <input type="text" id="idnumber" value="" readonly>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="profile-actions">
+      <button class="action-btn edit-btn" id="editProfileBtn">Edit Profile</button>
+      <a href="/Frontend/HTML/changespassprofile.html" class="action-btn change-pass-btn" id="changePassBtn">Change Password</a>
+    </div>
+  </div>
+</div>
+
+          
+   <!-- Edit Profile Overlay -->
+<div class="edit-profile-overlay" id="editProfileOverlay">
+    <div class="edit-profile-card">
+        <div class="edit-profile-header">
+            <h2>Edit Profile</h2>
+        </div>
+        
+        <form class="edit-profile-form" id="editProfileForm">
+            <div class="form-grid">
+                <!-- Photo Field - Circular -->
+                <div class="form-field">
+                    <label for="editPhoto">Profile Photo</label>
+                    <div class="photo-upload-container">
+                        <div class="photo-preview-circle" id="photoPreviewCircle">
+                            <div class="default-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <img id="previewImage" src="" alt="Profile Preview" style="display: none;">
+                        </div>
+                        <input type="file" id="editPhoto" accept="image/*" class="photo-input">
+                        <label for="editPhoto" class="upload-btn">
+                            <i class="fas fa-camera"></i>
+                            Choose Photo
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Fullname Field -->
+                <div class="form-field">
+                    <label for="editFullname">Fullname</label>
+                    <input type="text" id="editFullname" placeholder="Enter your full name" required>
+                </div>
+
+                <!-- ID Number Field -->
+                <div class="form-field">
+                    <label for="editIdNumber">ID Number</label>
+                    <input type="text" id="editIdNumber" placeholder="Enter your ID number" required>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="action-btn save-btn">Save Changes</button>
+                <button type="button" class="action-btn cancel-btn" id="cancelEdit">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+     <!-- Success Popup for Profile Update -->
+    <div id="successPopup" class="popup" aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="popup-content" role="document">
+        <div class="success-icon" aria-hidden="true">
+          <img
+            src="/Frontend/IMAGES/Update.png"
+            alt="Success Icon"
+            class="success-popup-image"
+          />
+        </div>
+        <div class="success-title">Updated Successfully!</div>
+        <div class="success-sub">Your profile information has been updated successfully.</div>
+        <div class="success-actions">
+          <button type="button" class="success-btn done-btn" id="successDoneBtn">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logout confirmation popup -->
+    <div id="logoutPopup" class="popup" aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="popup-content" role="document">
+        <div class="success-icon" aria-hidden="true">
+          <img
+            src="/Frontend/IMAGES/logout.png"
+            alt="E-Capstone Logo"
+            class="logout-popup-image"
+          />
+        </div>
+        <div class="success-title">Do you want to logout now?</div>
+        <div class="success-sub">You will be returned to the login page.</div>  
+        <div class="logout-actions">
+          <button type="button" class="success-btn confirm-logout">Yes</button>
+          <button type="button" class="cancel-logout">No</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/Frontend/JAVASCRIPT/profile.js"></script>
+  </body>
+</html>
