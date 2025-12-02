@@ -692,30 +692,63 @@ class ApplicationDevelopmentForm {
             }
         });
     }
+async performSubmit() {
+    const confirmSubmitBtn = document.querySelector(".confirm-submit");
+    if (!confirmSubmitBtn) return;
 
-    performSubmit() {
-        const confirmSubmitBtn = document.querySelector(".confirm-submit");
-        if (!confirmSubmitBtn) return;
-        
-        const originalText = confirmSubmitBtn.innerHTML;
-        confirmSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
-        confirmSubmitBtn.disabled = true;
+    const originalText = confirmSubmitBtn.innerHTML;
+    confirmSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+    confirmSubmitBtn.disabled = true;
 
-        // Gather project data before clearing
-        const projectDataForStorage = this.generateSimpleProjectData();
+    const projectData = this.generateSimpleProjectData();
 
-        setTimeout(() => {
-            this.lastSubmittedProjectData = projectDataForStorage;
-            this.closeSubmitPopup();
-            this.openSubmitSuccess();
-            this.clearAllTextFields();
-            
-            confirmSubmitBtn.innerHTML = originalText;
-            confirmSubmitBtn.disabled = false;
-            
-            console.log("✅ Project submitted successfully");
-        }, 1500);
+    // Create FormData
+    const formData = new FormData();
+    formData.append("capstoneRequest", new Blob([JSON.stringify(projectData)], { type: "application/json" }));
+
+    // Append pictures
+    const pictureFiles = document.getElementById("projPicsUpload")?.files;
+    if (pictureFiles) {
+        for (let i = 0; i < pictureFiles.length; i++) {
+            formData.append("pictures", pictureFiles[i]);
+        }
+    }   
+
+    // Append files
+    const softFiles = document.getElementById("projPdfUpload")?.files;
+    if (softFiles) {
+        for (let i = 0; i < softFiles.length; i++) {
+            formData.append("files", softFiles[i]);
+        }
     }
+
+    try {
+       const response = await axios.post(
+    "http://localhost:8080/api/capstone/submitCapstone",
+    formData,
+    { withCredentials: true }
+);
+
+
+        console.log("✅ Project submitted successfully:", response.data);
+        this.lastSubmittedProjectData = projectData;
+        this.closeSubmitPopup();
+        this.openSubmitSuccess();
+        this.clearAllTextFields();
+
+    } catch (error) {
+        alert("❌ Submission failed. Check console.");
+        console.error(error.response?.data || error);
+        
+
+    } finally {
+        confirmSubmitBtn.innerHTML = originalText;
+        confirmSubmitBtn.disabled = false;
+    }
+}
+
+
+
 
     // ===== QR CODE FUNCTIONALITY =====
     async testQRCodeFunctionality() {
@@ -943,36 +976,35 @@ class ApplicationDevelopmentForm {
     }
 
     generateSimpleProjectData() {
-        const projectId = "PROJ-" + Date.now();
-        const title = document.getElementById("projTitle")?.value || "Untitled";
-        const professor = document.getElementById("projProfessor")?.value || "Unknown";
-        const year = document.getElementById("projYear")?.value || "2023-2024";
-        const abstract = document.getElementById("projAbstract")?.value || "No abstract";
+    const title = document.getElementById("projTitle")?.value || "Untitled";
+    const professor = document.getElementById("projProfessor")?.value || "Unknown";
+    const year = Number(document.getElementById("projYear")?.value) || new Date().getFullYear();
+    const abstract = document.getElementById("projAbstract")?.value || "No abstract";
 
-        const members = [];
-        const rows = document.querySelectorAll("#membersTableBody tr");
-        rows.forEach((row) => {
-            const cells = row.querySelectorAll("td");
-            if (cells.length >= 4) {
-                members.push({
-                    fullName: cells[1].textContent.trim(),
-                    section: cells[2].textContent.trim(),
-                    email: cells[3].textContent.trim()
-                });
-            }
+    const students = [];
+    const rows = document.querySelectorAll("#membersTableBody tr");
+    rows.forEach((row) => {
+        const cells = row.querySelectorAll("td");
+        if (cells.length >= 4) {
+           students.push({
+            name: cells[1].textContent.trim(),          // Full Name
+            courseSection: cells[2].textContent.trim(), // Section
+            email: cells[3].textContent.trim()          // Email
         });
-        
-        return {
-            id: projectId,
-            title,
-            professor,
-            year,
-            abstract,
-            members,
-            submissionDate: new Date().toISOString().split("T")[0],
-            timestamp: new Date().toLocaleString()
-        };
-    }
+
+        }
+    });
+
+    return {
+        title,
+        year,
+        abstractDescription: abstract,
+        professor,
+        capstoneStatus: "PENDING", // default status
+        categoryId: 1,             // change according to your UI selection
+        students                    // matches backend's StudentRequest[]
+    };
+}
 
     generateAccessibleURL(projectData) {
         const ip = "192.168.100.58";

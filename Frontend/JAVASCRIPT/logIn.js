@@ -76,6 +76,17 @@ function loginUser() {
     )
     .then((response) => {
       console.log("✅ Login success:", response.data);
+
+            // after login
+      localStorage.setItem("adminId", response.data.adminId);
+      localStorage.setItem("adminName", response.data.adminName);
+      localStorage.setItem("userEmail", response.data.email);
+
+      // Save photo per admin
+      if (response.data.profilePicture) {
+          localStorage.setItem("profilePhoto_" + response.data.adminId, response.data.profilePicture);
+      }
+
       openSuccessPopup();
     })
     .catch((error) => {

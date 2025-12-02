@@ -101,10 +101,6 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error(err);
         alert(err?.response?.data?.message || "Invalid Verification Code");
        })
-
-
        })
   }
- 
-  
 });
