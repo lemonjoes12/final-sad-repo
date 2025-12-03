@@ -1,38 +1,7 @@
-/* ================= WELCOME SECTION STYLES ================= */
-.welcome-section {
-    padding: 40px 20px;
-    text-align: center;
-}
-
-.welcome-content {
-    max-width: 800px;
-    margin: 0 auto 60px auto;
-}
-
-.welcome-title {
-    font-size: 3.5rem;
-    font-weight: 700;
-    color: #ffffff;
-    margin-bottom: 20px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-    line-height: 1.2;
-}
-
-.welcome-subtitle {
-    font-size: 1.8rem;
-    color: #e8f5e8;
-    margin-bottom: 0;
-    font-weight: 400;
-    opacity: 0.9;
-    line-height: 1.4;
-}
-
 /* ================= MISSION & VISION SECTION STYLES ================= */
 .mission-vision-section {
     margin-top: 40px;
 }
-
-
 
 .mission-vision-content {
     display: grid;
@@ -208,20 +177,11 @@
     border: 1px solid rgba(144, 238, 144, 0.4);
     backdrop-filter: blur(10px);
     text-align: center;
-    /* REMOVED HOVER EFFECTS */
     transition: none;
 }
 
 /* ================= RESPONSIVE DESIGN ================= */
 @media (max-width: 768px) {
-    .welcome-title {
-        font-size: 2.5rem;
-    }
-    
-    .welcome-subtitle {
-        font-size: 1.4rem;
-    }
-    
     .mission-vision-background {
         padding: 40px 20px;
     }
@@ -256,16 +216,8 @@
 }
 
 @media (max-width: 480px) {
-    .welcome-section {
-        padding: 20px 15px;
-    }
-    
-    .welcome-title {
-        font-size: 2rem;
-    }
-    
-    .welcome-subtitle {
-        font-size: 1.2rem;
+    .mission-vision-section {
+        margin-top: 20px;
     }
     
     .mission-vision-background {

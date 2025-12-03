@@ -2,7 +2,7 @@
 * {
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+ box-sizing: border-box;
 }
 
 html, body {
@@ -17,7 +17,6 @@ html, body {
     background: url('/Frontend/IMAGES/background.png') no-repeat center center;
     background-size: cover;
 }
-
 
 /* ================= WELCOME SECTION STYLES ================= */
 .welcome-section {
@@ -46,279 +45,6 @@ html, body {
     font-weight: 400;
     opacity: 0.9;
     line-height: 1.4;
-}
-
-/* ================= MISSION & VISION SECTION STYLES ================= */
-.mission-vision-section {
-    margin-top: 40px;
-}
-
-
-
-.mission-vision-content {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 40px;
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-/* ================= GREEN GLASS MODERN CARD STYLES ================= */
-.mv-card {
-    background: linear-gradient(135deg, rgba(34, 139, 34, 0.15) 0%, rgba(50, 205, 50, 0.1) 100%);
-    backdrop-filter: blur(25px);
-    -webkit-backdrop-filter: blur(25px);
-    border-radius: 24px;
-    padding: 50px 40px;
-    border: 1px solid rgba(144, 238, 144, 0.3);
-    box-shadow: 0 8px 32px rgba(0, 100, 0, 0.2);
-    position: relative;
-    overflow: hidden;
-}
-
-.mv-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(144, 238, 144, 0.6), transparent);
-}
-
-.mv-card::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(0, 255, 127, 0.1) 0%, transparent 70%);
-    opacity: 0.6;
-}
-
-.mv-header {
-    text-align: center;
-    margin-bottom: 40px;
-    padding-bottom: 25px;
-    position: relative;
-}
-
-.mv-header::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 80px;
-    height: 3px;
-    background: linear-gradient(90deg, #32CD32, #228B22, #006400);
-    border-radius: 2px;
-}
-
-.mv-title {
-    font-size: 2.8rem;
-    font-weight: 700;
-    color: #ffffff;
-    margin: 0;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    text-shadow: 2px 2px 4px rgba(0, 100, 0, 0.5);
-}
-
-/* ================= MISSION CARD SPECIFIC STYLES ================= */
-.mission-card .mv-body {
-    text-align: center;
-}
-
-.mv-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 15px;
-}
-
-.mv-item {
-    font-size: 1.4rem;
-    color: #f0fff0;
-    line-height: 1.6;
-    padding: 18px 25px 18px 45px;
-    background: rgba(34, 139, 34, 0.2);
-    border-radius: 16px;
-    border: 1px solid rgba(144, 238, 144, 0.4);
-    backdrop-filter: blur(10px);
-    transition: all 0.3s ease;
-    position: relative;
-}
-
-.mv-item:hover {
-    background: rgba(50, 205, 50, 0.25);
-    transform: translateX(8px);
-    border-color: rgba(0, 255, 127, 0.6);
-    box-shadow: 0 4px 15px rgba(0, 100, 0, 0.3);
-}
-
-.mv-item::before {
-    content: '✓';
-    position: absolute;
-    left: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #32CD32;
-    font-size: 1.4rem;
-    font-weight: bold;
-}
-
-/* ================= VISION CARD SPECIFIC STYLES ================= */
-.vision-card .mv-body {
-    text-align: center;
-}
-
-.vision-text {
-    font-size: 1.6rem;
-    color: #f0fff0;
-    line-height: 1.8;
-    margin: 0;
-    padding: 30px;
-    background: rgba(46, 139, 87, 0.2);
-    border-radius: 16px;
-    border: 1px solid rgba(102, 205, 170, 0.4);
-    backdrop-filter: blur(10px);
-    font-style: italic;
-    position: relative;
-}
-
-.vision-text::before,
-.vision-text::after {
-    content: '"';
-    font-size: 3rem;
-    color: rgba(50, 205, 50, 0.7);
-    position: absolute;
-}
-
-.vision-text::before {
-    top: 10px;
-    left: 15px;
-}
-
-.vision-text::after {
-    bottom: 10px;
-    right: 15px;
-}
-
-/* ================= CORE VALUES CARD SPECIFIC STYLES ================= */
-.values-card .mv-body {
-    text-align: center;
-}
-
-.values-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 15px;
-    margin-top: 10px;
-}
-
-.value-item {
-    font-size: 1.3rem;
-    font-weight: 600;
-    color: #f0fff0;
-    padding: 20px 15px;
-    background: rgba(60, 179, 113, 0.2);
-    border-radius: 16px;
-    border: 1px solid rgba(144, 238, 144, 0.4);
-    backdrop-filter: blur(10px);
-    text-align: center;
-    /* REMOVED HOVER EFFECTS */
-    transition: none;
-}
-
-/* ================= RESPONSIVE DESIGN ================= */
-@media (max-width: 768px) {
-    .welcome-title {
-        font-size: 2.5rem;
-    }
-    
-    .welcome-subtitle {
-        font-size: 1.4rem;
-    }
-    
-    .mission-vision-background {
-        padding: 40px 20px;
-    }
-    
-    .mv-card {
-        padding: 35px 25px;
-    }
-    
-    .mv-title {
-        font-size: 2.2rem;
-    }
-    
-    .mv-item {
-        font-size: 1.2rem;
-        padding: 15px 20px 15px 40px;
-    }
-    
-    .vision-text {
-        font-size: 1.4rem;
-        padding: 25px;
-    }
-    
-    .value-item {
-        font-size: 1.1rem;
-        padding: 18px 12px;
-    }
-    
-    .values-grid {
-        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-        gap: 12px;
-    }
-}
-
-@media (max-width: 480px) {
-    .welcome-section {
-        padding: 20px 15px;
-    }
-    
-    .welcome-title {
-        font-size: 2rem;
-    }
-    
-    .welcome-subtitle {
-        font-size: 1.2rem;
-    }
-    
-    .mission-vision-background {
-        padding: 30px 15px;
-    }
-    
-    .mv-card {
-        padding: 25px 20px;
-    }
-    
-    .mv-title {
-        font-size: 1.8rem;
-    }
-    
-    .mv-item {
-        font-size: 1.1rem;
-        padding: 12px 15px 12px 35px;
-    }
-    
-    .vision-text {
-        font-size: 1.2rem;
-        padding: 20px;
-    }
-    
-    .value-item {
-        font-size: 1rem;
-        padding: 15px 10px;
-    }
-    
-    .values-grid {
-        grid-template-columns: 1fr;
-    }
 }
 
 /* ===== Dashboard Container ===== */
@@ -991,6 +717,7 @@ html, body {
   transform: translateY(-2px);
   box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
 }
+
 /* ===== SCROLLBAR STYLING ===== */
 ::-webkit-scrollbar {
   width: 8px;
@@ -1039,6 +766,14 @@ html, body {
   .sidebar.active {
     left: 0;
   }
+  
+  .welcome-title {
+    font-size: 2.5rem;
+  }
+  
+  .welcome-subtitle {
+    font-size: 1.4rem;
+  }
 }
 
 @media (max-width: 460px) {
@@ -1047,17 +782,6 @@ html, body {
     padding: 30px 25px;
     border-radius: 20px;
     min-height: 280px;
-  }
-
-  .success-title {
-    font-size: 22px;
-    margin-bottom: 8px;
-  }
-
-  .success-sub {
-    font-size: 14px;
-    margin-bottom: 25px;
-    padding: 0 10px;
   }
 
   .logout-actions {
@@ -1087,5 +811,16 @@ html, body {
     width: 40px;
     height: 40px;
   }
+  
+  .welcome-section {
+    padding: 20px 15px;
+  }
+  
+  .welcome-title {
+    font-size: 2rem;
+  }
+  
+  .welcome-subtitle {
+    font-size: 1.2rem;
+  }
 }
-

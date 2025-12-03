@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Submission Form</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+ 
+</head>
+
+<section class="category-section" aria-labelledby="categoryHeading">
+  <h2 id="categoryHeading">Select Project Category</h2>
+  <div class="category-buttons">
+    <button type="button" class="category-btn" data-category="applicationDevelopment">
+      <img src="/Frontend/IMAGES/AppdevIcon.png" alt="Application Development" class="category-image">
+      <span>Application Development</span>
+    </button>
+    <button type="button" class="category-btn" data-category="internetOfThings">
+      <img src="/Frontend/IMAGES/iot.png" alt="Internet of Things" class="category-image">
+      <span>Internet of Things</span>
+    </button>
+    <button type="button" class="category-btn" data-category="gameDevelopment">
+      <img src="/Frontend/IMAGES/GamedevIcon.png" alt="Game Development" class="category-image">
+      <span>Game Development</span>
+    </button>
+    <button type="button" class="category-btn" data-category="webApplication">
+      <img src="/Frontend/IMAGES/WebapplicaitonIcon.png" alt="Web Application" class="category-image">
+      <span>Web Application</span>
+    </button>
+  </div>
+</section>
+
+<body>
+  <main class="form-container" role="main">
+    <!-- Category Selection -->
+ 
+
+    <header class="form-header" role="banner">
+      <div class="header-content">
+        <h1 class="form-title">Capstone Project Information</h1>
+        <span class="form-category" id="selectedCategory">Select a category above</span>
+      </div>
+    </header>
+
+    <form class="capstone-form" id="capstoneForm" novalidate>
+      <!-- Left Column -->
+      <section class="form-column">
+        <div class="form-group">
+          <label for="projProfessor">Professor </label>
+          <input type="text" id="projProfessor" name="professor" placeholder="Enter professor's name" data-field-name="Professor" required />
+        </div>
+        <div class="form-group">
+          <label for="projTitle">Project Title </label>
+          <input type="text" id="projTitle" name="title" placeholder="Enter project title" data-field-name="Project Title" required />
+        </div>
+        <div class="form-group">
+          <label for="projYear">Academic Year</label>
+          <input type="text" id="projYear" name="year" placeholder="e.g., 2023-2024" data-field-name="Academic Year" inputmode="numeric" />
+        </div>
+      </section>
+
+      <!-- Right Column - STATUS MOVED HERE BESIDE PDF UPLOAD -->
+      <section class="form-column">
+        <div class="form-group">
+          <label for="projAbstract">Abstract </label>
+          <textarea id="projAbstract" name="abstract" rows="6" placeholder="Provide a brief description of your project" data-field-name="Abstract" required></textarea>
+        </div>
+
+        <!-- STATUS AND PDF UPLOAD IN THE SAME ROW -->
+        <div class="status-upload-row">
+          <!-- Status Section -->
+          <div class="form-group status-section">
+            <label for="projectStatus">Project Status </label>
+            <select id="projectStatus" name="status" data-field-name="Project Status" required>
+              <option value="">Select Status</option>
+              <option value="PENDING">PENDING</option>
+              <option value="APPROVED">APPROVED</option>
+              <option value="FOR_DEFENSE">FOR DEFENSE</option>
+              <option value="REJECTED">REJECTED</option>
+              <option value="COMPLETED">COMPLETED</option>
+            </select>
+          </div>
+
+          <!-- PDF Upload Section -->
+          <div class="form-group upload-section">
+            <label for="projPdfUpload">Upload PDF file </label>
+            <div class="file-upload-wrapper">
+              <input type="file" id="projPdfUpload" name="upload" accept=".pdf" aria-describedby="pdfStatus" required />
+              <button type="button" class="upload-btn" id="triggerPdfUpload" aria-controls="projPdfUpload">
+                <span class="btn-text">Choose PDF File</span>
+                <span class="file-status" id="pdfStatus">No file chosen</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <input type="hidden" id="groupMembersJson" name="groupMembersData" value="[]">
+      <input type="hidden" id="projectCategory" name="category" value="">
+    </form>
+
+    <!-- Project Pictures -->
+    <section class="form-group pictures-section" aria-labelledby="picturesHeading" data-min-pictures="5">
+      <h2 id="picturesHeading">Upload Project Pictures (Minimum 5)</h2>
+      <div class="picture-upload-wrapper">
+        <input type="file" id="projPicsUpload" name="pictures[]" accept="image/*" multiple aria-describedby="picsStatus" />
+        <button type="button" class="upload-pictures-btn" id="triggerPicsUpload" aria-controls="projPicsUpload">
+          <i class="fas fa-images"></i>
+          <span class="btn-text">Choose Pictures</span>
+          <span class="picture-status" id="picsStatus">No pictures chosen</span>
+        </button>
+        <div class="pictures-preview" id="picsPreview" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Group Members with NEW DESIGN -->
+    <section class="group-members-section" aria-labelledby="groupHeading">
+      <h3 id="groupHeading">Group Members</h3>
+      
+      <div class="members-form-container">
+        <div class="members-input-card">
+          <div class="input-row">
+            <div class="input-group">
+              <label for="groupFullName">Full Name</label>
+              <input type="text" id="groupFullName" name="fullName" placeholder="Enter full name" class="member-input" />
+            </div>
+            
+            <div class="input-group">
+              <label for="groupSection">Section</label>
+              <input type="text" id="groupSection" name="section" placeholder="Enter section" class="member-input" />
+            </div>
+            
+            <div class="input-group">
+              <label for="groupEmail">Email</label>
+              <input type="email" id="groupEmail" name="email" placeholder="Enter email" class="member-input" />
+            </div>
+            
+            <div class="input-group button-group">
+              <button type="button" class="add-member-btn" id="btnAddGroupMember">
+                <i class="fas fa-user-plus"></i>
+                <span>Add Member</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Members Table Container -->
+        <div class="members-table-container">
+          <div class="table-header">
+            <h4>Added Members</h4>
+            <span id="memberCount">0 members</span>
+          </div>
+          
+          <div class="members-scroll-container">
+            <table class="members-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Full Name</th>
+                  <th>Section</th>
+                  <th>Email</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="membersTableBody">
+                <tr class="no-members">
+                  <td colspan="5">
+                    <i class="fas fa-users"></i>
+                    <p>No members added yet</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Centered GREEN Submit Button -->
+    <div class="submit-section">
+      <button type="button" class="btn-submit-project" id="btnSubmitProject">
+        
+        <span>Submit Project</span>
+      </button>
+    </div>
+
+    <!-- ========== POPUP CONTAINERS ========== -->
+    <!-- Submit Confirmation Popup -->
+    <div id="popSubmitConfirm" class="popup-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="popup-content">
+        <h3>Confirm Submission</h3>
+        <p>Are you sure you want to submit this project?</p>
+        <div class="popup-buttons">
+          <button class="btn btn-primary confirm-submit">Yes</button>
+          <button class="btn btn-secondary cancel-submit">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Code Popup -->
+    <div id="popQrCode" class="popup-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="popup-content">
+        <h3>QR Code Generated</h3>
+        <div id="qrCodeBox" aria-hidden="false"></div>
+        <div class="popup-buttons">
+          <button class="btn btn-secondary" id="btnSkipQr">Skip</button>
+          <button class="btn btn-primary" id="btnDownloadQr">Download QR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Validation Error Popup -->
+    <div id="popValidation" class="popup-overlay" role="alertdialog" aria-hidden="true">
+      <div class="popup-content">
+        <h3>Validation Error</h3>
+        <p id="validationMessage">Please check the form for errors.</p>
+        <div class="popup-buttons">
+          <button class="btn btn-primary close-error-btn">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inline messages -->
+    <div id="msgPictureValidation" class="validation-message" style="display: none;" role="status"></div>
+    <div id="msgClearSuccess" class="notification" style="display: none;" role="status">
+      <p>Form cleared successfully!</p>
+    </div>
+  </main>
+
+ 
+</body>
+</html>

@@ -7,6 +7,10 @@
   
   <!-- ONLY Homepage CSS -->
   <link rel="stylesheet" href="/Frontend/CSS/homePage.css" />
+  <!-- Mission & Vision CSS -->
+  <link rel="stylesheet" href="/Frontend/CSS/Home.css" />
+ 
+   
   
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -26,62 +30,22 @@
 
       <nav class="menu">
         <!-- HOME -->
-        <a href="#home" class="menu-item active large" data-page="home">
+        <a href="#" class="menu-item active large" data-page="home" id="homeButton">
           <img src="/Frontend/IMAGES/HomeIcon.png" class="menu-icon" alt="Home" />
           <span>Home</span>
         </a>
 
-        <!-- Submission Dropdown -->
-        <div class="menu-item dropdown-toggle large" id="submissionDropdown">
+        <!-- Submission Button -->
+        <a href="#" class="menu-item large" data-page="submission">
           <img src="/Frontend/IMAGES/MenuIcon.png" class="menu-icon">
           <span>Submission</span>
-          <span class="triangle">&#9654;</span>
-        </div>
+        </a>
 
-        <div class="submenu" id="submissionSubmenu">
-          <a href="#" class="submenu-item" data-page="applicationDevelopment">
-            <img src="/Frontend/IMAGES/AppdevIcon.png" class="submenu-icon">
-            Application Development
-          </a>
-          <a href="#" class="submenu-item" data-page="webApplication">
-            <img src="/Frontend/IMAGES/WebapplicaitonIcon.png" class="submenu-icon">
-            Web Application
-          </a>
-          <a href="#" class="submenu-item" data-page="gameDevelopment">
-            <img src="/Frontend/IMAGES/GamedevIcon.png" class="submenu-icon">
-            Game Development
-          </a>
-          <a href="#" class="submenu-item" data-page="internetofThings">
-            <img src="/Frontend/IMAGES/iot.png" class="submenu-icon">
-            Internet of Things
-          </a>
-        </div>
-
-        <!-- Management Dropdown -->
-        <div class="menu-item dropdown-toggle large" id="managementDropdown">
+        <!-- Management Button -->
+        <a href="#" class="menu-item large" data-page="management">
           <img src="/Frontend/IMAGES/MenuIcon.png" class="menu-icon">
           <span>Management</span>
-          <span class="triangle">&#9654;</span>
-        </div>
-
-        <div class="submenu" id="managementSubmenu">
-          <a href="#" class="submenu-item" data-page="appdevData">
-            <img src="/Frontend/IMAGES/folder.png" class="submenu-icon">
-            Application Development
-          </a>
-          <a href="#" class="submenu-item" data-page="webappData">
-            <img src="/Frontend/IMAGES/folder.png" class="submenu-icon">
-            Web Application
-          </a>
-          <a href="#" class="submenu-item" data-page="gamedevData">
-            <img src="/Frontend/IMAGES/folder.png" class="submenu-icon">
-            Game Development
-          </a>
-          <a href="#" class="submenu-item" data-page="internetofThingsData">
-            <img src="/Frontend/IMAGES/folder.png" class="submenu-icon">
-            Internet of Things
-          </a>
-        </div>
+        </a>
       </nav>
 
       <!-- Profile and Logout sections -->
@@ -108,7 +72,8 @@
             <span>Logout</span>
           </button>
         </div>
-      </aside>
+      </div>
+    </aside>
 
     
     <!-- ========================= MAIN CONTENT ========================= -->
@@ -132,92 +97,20 @@
    <!-- ================= DYNAMIC CONTENT AREA ================= -->
 <div class="content-area" id="dynamicContent">
   <!-- ====================== WELCOME SECTION ====================== -->
-  <div class="welcome-section">
-    <div class="welcome-content">
-      <h1 class="welcome-title">Welcome to E-Capstone Storage System</h1>
-      <p class="welcome-subtitle">Manage and organize your capstone projects efficiently</p>
+
+
+    <!-- Mission & Vision Container -->
+    <div id="missionVisionContainer">
+      <!-- Mission & Vision content will be loaded here -->
     </div>
 
-    <!-- ====================== MISSION & VISION SECTION ====================== -->
-    <div class="mission-vision-section">
-      <div class="mission-vision-background">
-        <div class="mission-vision-content">
-          
-          <!-- MISSION CARD -->
-          <div class="mv-card mission-card">
-            <div class="mv-header">
-              <h2 class="mv-title">MISSION</h2>
-            </div>
-            <div class="mv-body">
-              <ul class="mv-list">
-                <li class="mv-item">
-                  Provide quality higher education thru specialized professional instruction
-                </li>
-                <li class="mv-item">
-                  Provide training in scientific, technological, industrial and vocational fields
-                </li>
-                <li class="mv-item">
-                  Enhance moral and spiritual values
-                </li>
-                <li class="mv-item">
-                  Instill the love of country and appreciation of Filipino cultural heritage
-                </li>
-                <li class="mv-item">
-                  Promote environmental awareness and unconditional love for mother earth
-                </li>
-                <li class="mv-item">
-                  Offer educational opportunities especially to marginalized individuals
-                </li>
-                <li class="mv-item">
-                  Heighten creativity and leadership through extra/co-curricular activities
-                </li>
-                <li class="mv-item">
-                  Produce quality graduates adept with technological skills and professional education
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- VISION CARD -->
-          <div class="mv-card vision-card">
-            <div class="mv-header">
-              <h2 class="mv-title">VISION</h2>
-            </div>
-            <div class="mv-body">
-              <p class="vision-text">
-                Pateros Technological College envisions itself as an institution of higher learning 
-                which is strongly committed to the holistic development of the students to improve 
-                their lives in particular and the society in general.
-              </p>
-            </div>
-          </div>
-
-          <!-- CORE VALUES CARD -->
-          <div class="mv-card values-card">
-            <div class="mv-header">
-              <h2 class="mv-title">CORE VALUES</h2>
-            </div>
-            <div class="mv-body">
-              <div class="values-grid">
-                <div class="value-item">Responsibility</div>
-                <div class="value-item">Creativity</div>
-                <div class="value-item">Integrity</div>
-                <div class="value-item">Commitment</div>
-                <div class="value-item">Compassion</div>
-                <div class="value-item">Excellence</div>
-                <div class="value-item">Environmental Concern</div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-        <div id="formContainer" class="form-container">
-    <!-- Dynamic forms will be loaded here -->
-  </div>
-      </div>
+    <!-- Other Content Container -->
+    <div id="formContainer" class="form-container">
+      <!-- Submission form will be loaded here dynamically -->
     </div>
   </div>
 </div>
+
 
 <!-- Logout Popup -->
 <div id="logoutPopup" class="popup-overlay" aria-hidden="true">
@@ -236,11 +129,9 @@
   </div>
 </div>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-
-
+  
   <!-- ========================= SCRIPTS ========================= -->
-  <script src="/Frontend/JAVASCRIPT/dynamicLoader.js"></script>
-  <!-- REMOVE the direct script tag for applicationDevelopment.js -->
-  <!-- It will be loaded dynamically when needed -->
+  <script src="/Frontend/JAVASCRIPT/homePage.js"></script>
+
 </body>
 </html>

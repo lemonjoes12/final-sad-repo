@@ -9,18 +9,17 @@ class DynamicContentManager {
 
     init() {
         this.loadNavigationHandlers();
-        this.loadInitialContent();
         this.initializeSidebarToggle();
         this.initializeNotification();
         this.initializeProfile();
-        this.initializeDropdowns();
         this.initializeLogout();
     }
+
 
     loadNavigationHandlers() {
         const sidebar = document.querySelector('.sidebar') || document;
         sidebar.addEventListener('click', (e) => {
-            const link = e.target.closest('.menu-item[data-page], .submenu-item[data-page], .action-btn[data-page]');
+            const link = e.target.closest('.menu-item[data-page]');
             if (!link) return;
 
             e.preventDefault();
@@ -33,262 +32,207 @@ class DynamicContentManager {
             if (!page) return;
 
             if (page === this.currentPage) {
+                // If already on home page and clicking home button again
+                if (page === 'home') {
+                    this.loadMissionVision();
+                }
                 this.updateActiveNav(link);
                 return;
             }
 
-            this.loadPage(page);
+            this.currentPage = page;
             this.updateActiveNav(link);
+            this.updatePageTitle(page);
+            
+            // Load content based on page
+            if (page === 'home') {
+                this.loadMissionVision();
+                this.clearFormContainer(); // Clear other content
+            } else if (page === 'submission') {
+                this.clearMissionVision();
+                this.loadSubmissionContent();
+            } else if (page === 'management') {
+                this.clearMissionVision();
+                this.loadManagementContent();
+            }
         });
     }
 
-    async loadPage(page) {
+
+
+    
+    // Function to load Mission & Vision template - ONLY when home button is clicked
+    async loadMissionVision() {
         try {
-            console.log('🔍 START loading page:', page);
-
-            this.currentPage = page;
-            this.updatePageTitle(page);
-
-            let contentUrl = '';
-
-            // ✅ FIXED: Kasama na ang home page sa content loading
-            if (page === 'home') {
-                contentUrl = '/Frontend/HTML/Homepagedynamic.html'; // ✅ DITO NA ANG FIX
-            } else if ([
-                'applicationDevelopment',
-                'webApplication',
-                'gameDevelopment',
-                'internetofThings'
-            ].includes(page)) {
-                contentUrl = `/Frontend/HTML/Submission/${page}.html`;
-            } else if ([
-                'appdevData',
-                'webappData',
-                'gamedevData',
-                'iotData'
-            ].includes(page)) {
-                contentUrl = `/Frontend/HTML/Management/${page}.html`;
+            console.log('🔍 Loading Mission & Vision template...');
+            
+            const missionVisionContainer = document.getElementById('missionVisionContainer');
+            if (!missionVisionContainer) {
+                console.error('❌ Mission Vision Container not found');
+                return;
             }
 
-            console.log('📦 Content URL:', contentUrl);
+            // Show loading state
+            missionVisionContainer.innerHTML = `
+                <div class="loading-mission-vision">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading Mission & Vision...</p>
+                </div>
+            `;
 
-            if (contentUrl) {
-                const response = await fetch(contentUrl);
-                console.log('📡 Response status:', response.status);
-
-                if (!response.ok) throw new Error('Content not found');
-
-                const htmlContent = await response.text();
-
-                const dynamicEl = document.getElementById('dynamicContent');
-                if (dynamicEl) {
-                    // parse fetched HTML into a temporary container
-                    const tempDiv = document.createElement('div');
-                    tempDiv.innerHTML = htmlContent;
-
-                    // 1) Move any <link rel="stylesheet"> from fetched HTML to document.head (avoid duplicates)
-                    const linkEls = Array.from(tempDiv.querySelectorAll('link[rel="stylesheet"]'));
-                    linkEls.forEach(link => {
-                        try {
-                            const href = link.getAttribute('href');
-                            if (!href) { link.remove(); return; }
-                            // do not add duplicates
-                            if (!document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) {
-                                const newLink = document.createElement('link');
-                                newLink.rel = 'stylesheet';
-                                newLink.href = href;
-                                document.head.appendChild(newLink);
-                                console.log('✅ Appended stylesheet to head:', href);
-                            } else {
-                                console.log('ℹ️ Stylesheet already present:', href);
-                            }
-                        } catch (err) {
-                            console.warn('⚠️ Error moving link to head:', err);
-                        } finally {
-                            // remove from tempDiv so it won't be placed inside #dynamicContent
-                            link.remove();
-                        }
-                    });
-
-                    // 2) Move any <style> tags to head (preserve inline styles)
-                    const styleEls = Array.from(tempDiv.querySelectorAll('style'));
-                    styleEls.forEach(style => {
-                        try {
-                            const newStyle = document.createElement('style');
-                            newStyle.textContent = style.textContent;
-                            document.head.appendChild(newStyle);
-                            console.log('✅ Moved inline <style> to head');
-                        } catch (err) {
-                            console.warn('⚠️ Error moving style to head:', err);
-                        } finally {
-                            style.remove();
-                        }
-                    });
-
-                    // 3) Ensure Font / Icon CSS exist (font-awesome / google fonts) - add if missing
-                    const faHref = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css';
-                    if (!document.querySelector(`link[href="${faHref}"]`)) {
-                        const faLink = document.createElement('link');
-                        faLink.rel = 'stylesheet';
-                        faLink.href = faHref;
-                        document.head.appendChild(faLink);
-                        console.log('✅ Added FontAwesome to head');
-                    }
-
-                    // 4) MOVE form-specific popups (don't remove them) so application scripts can use them
-                    const popupIdsToMove = ['submitPopup', 'submitSuccess', 'qrPopup', 'validationPopup'];
-                    popupIdsToMove.forEach(id => {
-                        const el = tempDiv.querySelector(`#${id}`);
-                        if (el) {
-                            // remove existing duplicate in document if any
-                            const existing = document.getElementById(id);
-                            if (existing) existing.remove();
-                            // append to body so popups are top-level and not trapped by stacking contexts
-                            document.body.appendChild(el);
-                            // ensure hidden and non-blocking initially
-                            el.classList.remove('show');
-                            el.setAttribute('aria-hidden', 'true');
-                            el.style.pointerEvents = 'none';
-                            console.log(`📌 Moved popup #${id} to document.body`);
-                        }
-                    });
-
-                    // 5) Remove any other overlay/popup classes that might conflict (but avoid removing the moved ones)
-                    const otherOverlays = Array.from(tempDiv.querySelectorAll('.popup-overlay, .legacy-popup'));
-                    otherOverlays.forEach(o => {
-                        // if it's one of the moved IDs skip removal (we already moved them)
-                        if (o.id && popupIdsToMove.includes(o.id)) return;
-                        o.remove();
-                    });
-
-                    // 6) Extract scripts: collect <script src> and inline <script> to execute after insertion
-                    const scriptEls = Array.from(tempDiv.querySelectorAll('script'));
-                    const externalScripts = [];
-                    const inlineScripts = [];
-                    scriptEls.forEach(s => {
-                        const src = s.getAttribute('src');
-                        if (src) externalScripts.push(src);
-                        else if (s.textContent && s.textContent.trim()) inlineScripts.push(s.textContent);
-                        s.remove();
-                    });
-
-                    // 7) Insert the cleaned HTML into dynamic content
-                    dynamicEl.innerHTML = tempDiv.innerHTML;
-
-                    // 8) Load external scripts sequentially (avoid duplicates)
-                    const loadExternalScripts = async () => {
-                        for (const src of externalScripts) {
-                            if (!document.querySelector(`script[src="${src}"]`)) {
-                                await new Promise((resolve) => {
-                                    const script = document.createElement('script');
-                                    script.src = src;
-                                    script.async = false;
-                                    script.onload = () => { console.log('✅ Loaded script:', src); resolve(); };
-                                    script.onerror = () => { console.warn('⚠️ Failed to load script:', src); resolve(); };
-                                    document.body.appendChild(script);
-                                });
-                            } else {
-                                console.log('ℹ️ Script already present:', src);
-                            }
-                        }
-                        // then run inline scripts
-                        inlineScripts.forEach(code => {
-                            try {
-                                const fn = new Function(code);
-                                fn();
-                                console.log('✅ Executed inline script');
-                            } catch (err) {
-                                console.warn('⚠️ Error executing inline script:', err);
-                            }
-                        });
-                    };
-
-                    // 9) If there are mapped form CSS files, ensure they're loaded (backward compatibility)
-                    this.loadFormCSS(page);
-
-                    // run scripts after a short delay to allow CSS to apply
-                    setTimeout(() => {
-                        loadExternalScripts().then(() => {
-                            // call loader for page-specific JS initializers
-                            this.loadFormScripts(page);
-                            // re-initialize logout in case DOM moved/popups changed
-                            setTimeout(() => this.initializeLogout(), 120);
-                        });
-                    }, 60);
-                }
+            // Fetch the mission vision template
+            const response = await fetch('/Frontend/HTML/Home.html');
+            
+            if (!response.ok) {
+                throw new Error('Failed to load Mission & Vision template');
             }
+
+            const htmlContent = await response.text();
+            
+            // Inject the template into the container
+            missionVisionContainer.innerHTML = htmlContent;
+            
+            console.log('✅ Mission & Vision template loaded successfully');
+            
         } catch (error) {
-            console.error('❌ Error loading page:', error);
-            this.showErrorContent();
+            console.error('❌ Error loading Mission & Vision:', error);
+            
+            const missionVisionContainer = document.getElementById('missionVisionContainer');
+            if (missionVisionContainer) {
+                missionVisionContainer.innerHTML = `
+                    <div class="error-mission-vision">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Unable to load Mission & Vision</h3>
+                        <p>Please try again later</p>
+                        <button onclick="dynamicContentManager.loadMissionVision()" class="retry-btn">
+                            <i class="fas fa-redo"></i> Retry
+                        </button>
+                    </div>
+                `;
+            }
         }
     }
-    
-    loadFormCSS(page) {
-        const cssMap = {
-            home: '/Frontend/CSS/homePage.css',
-            applicationDevelopment: '/Frontend/CSS/Submission/applicationDevelopment.css',
-            webApplication: '/Frontend/CSS/Submission/webApplication.css',
-            gameDevelopment: '/Frontend/CSS/Submission/gameDevelopment.css',
-            internetofThings: '/Frontend/CSS/Submission/internetOfThings.css'
-        };
 
-        const cssUrl = cssMap[page];
-        if (!cssUrl) return;
+loadFormCSS(href) {
+    if ([...document.styleSheets].some(sheet => sheet.href && sheet.href.includes(href))) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+    console.log('✅ Form CSS loaded:', href);
+}
 
-        // Remove old CSS first
-        const oldCSS = document.querySelector('link[data-dynamic-css]');
-        if (oldCSS) oldCSS.remove();
 
-        // Add new CSS
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = cssUrl;
-        link.setAttribute('data-dynamic-css', 'true');
-        document.head.appendChild(link);
+    loadFormJS(src) {
+        return new Promise((resolve, reject) => {
+            if ([...document.scripts].some(s => s.src && s.src.includes(src))) {
+                resolve();
+                return;
+            }
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = () => {
+                console.log('✅ Form JS loaded:', src);
+                if (typeof window.initializeCapstoneForm === 'function') {
+                    window.initializeCapstoneForm();
+                }
+                resolve();
+            };
+            script.onerror = () => reject(new Error('Failed to load Form JS: ' + src));
+            document.body.appendChild(script);
+        });
     }
 
-    loadFormScripts(page) {
-        const scriptMap = {
-            'applicationDevelopment': '/Frontend/JAVASCRIPT/Submission/applicationDevelopment.js',
-            'webApplication': '/Frontend/JAVASCRIPT/Submission/webApplication.js',
-            'gameDevelopment': '/Frontend/JAVASCRIPT/Submission/gameDevelopment.js',
-            'internetofThings': '/Frontend/JAVASCRIPT/Submission/internetOfThings.js'
-        };
+    // Function to load submission content
+async loadSubmissionContent() {
+    const formContainer = document.getElementById('formContainer');
+    if (!formContainer) return;
 
-        const scriptUrl = scriptMap[page];
-        if (scriptUrl) {
-            const existingScript = document.querySelector(`script[src="${scriptUrl}"]`);
-            if (existingScript) existingScript.remove();
+    try {
+        // Show loading state
+        formContainer.innerHTML = `
+            <div class="loading-submission">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading Submission Form...</p>
+            </div>
+        `;
 
-            setTimeout(() => {
-                const script = document.createElement('script');
-                script.src = scriptUrl;
-                script.onload = () => {
-                    console.log(`✅ ${page} script loaded successfully`);
-                    this.initializePageFunctionality(page);
-                };
-                script.onerror = () => {
-                    console.error(`❌ Failed to load ${page} script`);
-                    this.initializePageFunctionality(page);
-                };
-                document.body.appendChild(script);
-            }, 50);
+        // 1️⃣ Load HTML
+        console.log('🔍 Fetching Form HTML...');
+        const htmlResponse = await fetch('/Frontend/HTML/Submission/Form.html');
+        if (!htmlResponse.ok) throw new Error(`Failed to load Form HTML: ${htmlResponse.status}`);
+        const htmlContent = await htmlResponse.text();
+        formContainer.innerHTML = htmlContent;
+        console.log('✅ Form HTML loaded');
+
+        // 2️⃣ Load CSS dynamically
+        console.log('🔍 Loading Form CSS...');
+        this.loadFormCSS('/Frontend/CSS/Submission/Form.css');
+
+        // 3️⃣ Load JS dynamically
+        console.log('🔍 Loading Form JS...');
+        await this.loadFormJS('/Frontend/JAVASCRIPT/Submission/Form.js');
+
+        // 4️⃣ Confirm initialization
+        if (typeof window.initializeCapstoneForm === 'function') {
+            console.log('🚀 Initializing Form JS...');
+            window.initializeCapstoneForm();
         } else {
-            this.initializePageFunctionality(page);
+            console.warn('⚠️ initializeCapstoneForm() not found! Make sure it is defined in Form.js as window.initializeCapstoneForm.');
+        }
+
+        console.log('✅ Submission Form fully loaded!');
+    } catch (err) {
+        console.error('❌ Error loading Submission Form:', err);
+        formContainer.innerHTML = `
+            <div class="error-submission">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Unable to load Submission Form</h3>
+                <p>Please try again later</p>
+                <button onclick="dynamicContentManager.loadSubmissionContent()" class="retry-btn">
+                    <i class="fas fa-redo"></i> Retry
+                </button>
+            </div>
+        `;
+    }
+}
+
+
+    // Function to load management content
+    loadManagementContent() {
+        const formContainer = document.getElementById('formContainer');
+        if (formContainer) {
+            formContainer.innerHTML = `
+                <div class="management-content">
+                    <h2>Management Page</h2>
+                    <p>This is the management page content.</p>
+                    <p>Add your management features here.</p>
+                </div>
+            `;
+        }
+    }
+
+    // Function to clear Mission & Vision content
+    clearMissionVision() {
+        const missionVisionContainer = document.getElementById('missionVisionContainer');
+        if (missionVisionContainer) {
+            missionVisionContainer.innerHTML = '';
+        }
+    }
+
+    // Function to clear form container
+    clearFormContainer() {
+        const formContainer = document.getElementById('formContainer');
+        if (formContainer) {
+            formContainer.innerHTML = '';
         }
     }
 
     updatePageTitle(page) {
         const titleMap = {
             'home': 'Home',
-            'applicationDevelopment': 'Application Development',
-            'webApplication': 'Web Application',
-            'gameDevelopment': 'Game Development',
-            'internetofThings': 'Internet of Things',
-            'appdevData': 'App Dev Data Management',
-            'webappData': 'Web App Data Management',
-            'gamedevData': 'Game Dev Data Management',
-            'iotData': 'IoT Data Management'
+            'submission': 'Submission',
+            'management': 'Management'
         };
 
         const pageTitle = document.getElementById('dynamicPageTitle');
@@ -296,97 +240,9 @@ class DynamicContentManager {
     }
 
     updateActiveNav(clickedLink) {
-        const allItems = document.querySelectorAll('.menu-item, .submenu-item');
+        const allItems = document.querySelectorAll('.menu-item');
         allItems.forEach(item => item.classList.remove('active'));
         clickedLink.classList.add('active');
-
-        if (clickedLink.classList.contains('submenu-item')) {
-            const parentMenu = clickedLink.closest('.submenu').previousElementSibling;
-            if (parentMenu) parentMenu.classList.add('active');
-        }
-
-        if (this.currentPage === 'home') {
-            const homeMenu = document.querySelector('.menu-item[data-page="home"]');
-            if (homeMenu) homeMenu.classList.add('active');
-        }
-    }
-
-    initializePageFunctionality(page) {
-        console.log(`Initializing functionality for: ${page}`);
-        switch (page) {
-            case 'home': this.initializeHomePage(); break;
-            case 'applicationDevelopment':
-            case 'webApplication':
-            case 'gameDevelopment':
-            case 'internetofThings':
-                console.log(`Form ${page} should be initialized by its own script`);
-                break;
-            case 'appdevData':
-            case 'webappData':
-            case 'gamedevData':
-            case 'iotData':
-                this.initializeManagementPage(page);
-                break;
-        }
-    }
-
-    initializeHomePage() {
-        const actionButtons = document.querySelectorAll('.action-btn');
-        actionButtons.forEach(button => {
-            if (!button.dataset.dynamicBound) {
-                button.dataset.dynamicBound = "true";
-                button.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    const category = button.getAttribute('data-page');
-                    if (category && category !== this.currentPage) {
-                        this.loadPage(category);
-                    }
-                });
-            }
-        });
-        this.loadHomeStats();
-    }
-
-    initializeManagementPage(page) {
-        console.log('Initializing management page:', page);
-    }
-
-    loadHomeStats() {
-        const totalSubmissions = document.getElementById('totalSubmissions');
-        const activeProjects = document.getElementById('activeProjects');
-        const completedProjects = document.getElementById('completedProjects');
-        const pendingProjects = document.getElementById('pendingProjects');
-
-        if (totalSubmissions) totalSubmissions.textContent = '24';
-        if (activeProjects) activeProjects.textContent = '15';
-        if (completedProjects) completedProjects.textContent = '9';
-        if (pendingProjects) pendingProjects.textContent = '6';
-    }
-
-    initializeDropdowns() {
-        const dropdownToggles = document.querySelectorAll(".menu-item.dropdown-toggle");
-        dropdownToggles.forEach((toggle) => {
-            const submenu = toggle.nextElementSibling;
-            if (!submenu || !submenu.classList.contains("submenu")) return;
-
-            if (toggle.dataset.dropdownBound) return;
-            toggle.dataset.dropdownBound = 'true';
-
-            toggle.addEventListener("click", (e) => {
-                e.stopPropagation();
-                toggle.classList.toggle("open");
-                submenu.classList.toggle("show");
-                const expanded = toggle.getAttribute("aria-expanded") === "true";
-                toggle.setAttribute("aria-expanded", (!expanded).toString());
-            });
-        });
-
-        const menuItems = document.querySelectorAll('.dropdown-toggle');
-        menuItems.forEach(item => {
-            if (item.dataset.arrowBound) return;
-            item.dataset.arrowBound = 'true';
-            item.addEventListener('click', () => item.classList.toggle('active'));
-        });
     }
 
     initializeNotification() {
@@ -399,12 +255,14 @@ class DynamicContentManager {
     initializeProfile() {
         const profileBtn = document.querySelector(".profile-btn");
         if (profileBtn) {
-            profileBtn.addEventListener("click", () => window.location.href = "/Frontend/HTML/profile.html");
+            profileBtn.addEventListener("click", () => {
+                console.log('Profile clicked - redirecting to profile page');
+                window.location.href = "/Frontend/HTML/profile.html";
+            });
         }
     }
 
     initializeLogout() {
-        // Make initialization idempotent
         if (this.logoutInitialized) return;
         this.logoutInitialized = true;
 
@@ -413,16 +271,18 @@ class DynamicContentManager {
         const logoutBtn = document.getElementById("logoutBtn");
         let logoutPopup = document.getElementById("logoutPopup");
 
-        console.log('🔍 Logout button exists:', !!logoutBtn);
-        console.log('🔍 Logout popup exists:', !!logoutPopup);
-
         if (!logoutBtn || !logoutPopup) {
             console.error('❌ Logout elements not found!');
             return;
         }
 
         if (logoutPopup.parentElement !== document.body) {
-            try { document.body.appendChild(logoutPopup); console.log('📌 Moved logoutPopup to document.body'); } catch (err) { console.warn(err); }
+            try { 
+                document.body.appendChild(logoutPopup); 
+                console.log('📌 Moved logoutPopup to document.body'); 
+            } catch (err) { 
+                console.warn(err); 
+            }
         }
 
         // Defensive styles
@@ -510,27 +370,11 @@ class DynamicContentManager {
         if (confirmBtn) confirmBtn.onclick = performSmoothLogout;
         if (cancelBtn) cancelBtn.onclick = this.closeLogoutPopup;
 
-        document.addEventListener("keydown", (e) => { if (e.key === "Escape") this.closeLogoutPopup(); });
+        document.addEventListener("keydown", (e) => { 
+            if (e.key === "Escape") this.closeLogoutPopup(); 
+        });
 
         console.log('✅ Logout functionality initialized');
-    }
-
-    setActiveMenuItem() {
-        const currentPage = window.location.pathname;
-        const menuLinks = document.querySelectorAll(".menu-item[href], .submenu-item[href]");
-        menuLinks.forEach((link) => {
-            if (currentPage.includes(link.getAttribute("href"))) {
-                link.classList.add("active");
-                const parent = link.closest(".submenu");
-                if (parent) {
-                    parent.classList.add("show");
-                    const toggle = parent.previousElementSibling;
-                    if (toggle && toggle.classList.contains("dropdown-toggle")) {
-                        toggle.classList.add("open");
-                    }
-                }
-            }
-        });
     }
 
     initializeSidebarToggle() {
@@ -540,26 +384,16 @@ class DynamicContentManager {
             menuToggle.addEventListener('click', () => sidebar.classList.toggle('collapsed'));
         }
     }
-
-    showErrorContent() {
-        const dynamicContent = document.getElementById('dynamicContent');
-        if (dynamicContent) {
-            dynamicContent.innerHTML = `
-                <div class="error-content">
-                    <h2>Content Not Found</h2>
-                    <p>The requested page could not be loaded.</p>
-                    <button onclick="location.reload()">Reload Page</button>
-                </div>
-            `;
-        }
-    }
-
-    loadInitialContent() {
-        this.loadPage('home');
-    }
 }
+
+
+
+// Make it globally accessible
+let dynamicContentManager;
 
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    new DynamicContentManager();
+    dynamicContentManager = new DynamicContentManager();
 });
+
+

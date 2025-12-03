@@ -1,1074 +1,1099 @@
- <div class="content-area">
-        <div class="profile-section-header">PROFILE INFORMATION</div>
+// Frontend/JAVASCRIPT/Submission/applicationDevelopment.js
 
-        <div class="profile-card">
-          <div class="profile-card-inner">
-            <div class="profile-left">
-              <div class="avatar-wrap">
-                <img src="/Frontend/IMAGES/logo.png" alt="Profile" class="profile-pic-large">
-              </div>
-            </div>
+class CapstoneSubmissionForm {
+    constructor() {
+        this.memberCount = 0;
+        this.selectedPictures = [];
+        this.qrCodeInstance = null;
+        this.lastSubmittedProjectData = null;
+        this.originalSubmitBtnState = null;
+        this.QR_LIB_CDN = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+        this.focusTrapDeactivators = new WeakMap();
+        this.currentCategory = null;
+        
+        this.init();
+    }
 
-            <div class="profile-right">
-              <h1 class="welcome-title">WELCOME TO E-CAPSTONE!</h1>
+    init() {
+        console.log("🚀 Capstone Submission Form initialized");
+        
+        // Wait a bit for DOM to be fully ready
+        setTimeout(() => {
+            this.initializeCategorySwitching();
+            this.initializeMembersTable();
+            this.setupEventListeners();
+            this.initializeSubmitFunctionality();
+            this.addRealTimeValidation();
+            this.setupGlobalEventListeners();
+            this.testQRCodeFunctionality();
+        }, 100);
+    }
 
-              <div class="profile-fields">
-                <div class="field-row">
-                  <div class="field">
-                    <label>Firstname</label>
-                    <input type="text" id="firstname" value="" readonly>
-                  </div>
-                  <div class="field">
-                    <label>Role</label>
-                    <input type="text" id="role" value="" readonly>
-                  </div>
-                </div>
+    // ===== CATEGORY SWITCHING FUNCTIONALITY =====
+    initializeCategorySwitching() {
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const selectedCategorySpan = document.getElementById('selectedCategory');
+        const categoryInput = document.getElementById('projectCategory');
+        
+        if (!categoryButtons.length || !selectedCategorySpan || !categoryInput) {
+            console.error("Category switching elements not found");
+            return;
+        }
 
-                <div class="field-row">
-                  <div class="field">
-                    <label>Middlename</label>
-                    <input type="text" id="middlename" value="" readonly>
-                  </div>
-                  <div class="field">
-                    <label>Email</label>
-                    <input type="text" id="email" value="" readonly>
-                  </div>
-                </div>
+        // Set default category
+        this.setActiveCategory('applicationDevelopment', categoryButtons, selectedCategorySpan, categoryInput);
 
-                <div class="field-row">
-                  <div class="field">
-                    <label>Lastname</label>
-                    <input type="text" id="lastname" value="" readonly>
-                  </div>
-                  <div class="field">
-                    <label>ID number</label>
-                    <input type="text" id="idnumber" value="" readonly>
-                  </div>
-                </div>
-              </div>
+        // Add event listeners to all category buttons
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const category = button.getAttribute('data-category');
+                this.setActiveCategory(category, categoryButtons, selectedCategorySpan, categoryInput);
+            });
+        });
+    }
 
-              <div class="card-actions">
-                <button class="edit-profile" id="editProfileBtn">Edit Profile</button>
-                <a href="/Frontend/HTML/changespassprofile.html" class="change-password" id="changePassBtn">Change Password</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-  </div>
+    setActiveCategory(category, buttons, displayElement, inputElement) {
+        // Remove active class from all buttons
+        buttons.forEach(btn => btn.classList.remove('active'));
+        
+        // Add active class to clicked button
+        const activeBtn = Array.from(buttons).find(btn => btn.getAttribute('data-category') === category);
+        if (activeBtn) {
+            activeBtn.classList.add('active');
+        }
 
-  /* Content Area */
+        // Update display text based on category
+        const categoryDisplayMap = {
+            'applicationDevelopment': 'Application Development',
+            'internetOfThings': 'Internet of Things',
+            'gameDevelopment': 'Game Development',
+            'webApplication': 'Web Application'
+        };
 
-.content-area {
-  background: linear-gradient(135deg, #26532b 0%, #65ce62 50%, #26532b 100%);
-  flex: 1;
-  padding: 24px;
-  overflow-y: auto;
+        if (displayElement) {
+            displayElement.textContent = categoryDisplayMap[category] || 'Select a category above';
+        }
+
+        // Update hidden input value
+        if (inputElement) {
+            inputElement.value = category;
+        }
+
+        this.currentCategory = category;
+        console.log(`✅ Category switched to: ${category}`);
+    }
+
+    // ===== MEMBER MANAGEMENT =====
+    initializeMembersTable() {
+        let addedMembersContainer = document.getElementById("addedMembersContainer");
+
+        if (!addedMembersContainer) {
+            const groupMembersSection = document.querySelector(".group-members-columns");
+            if (!groupMembersSection) {
+                console.error("Group members section not found");
+                return null;
+            }
+
+            addedMembersContainer = document.createElement("div");
+            addedMembersContainer.id = "addedMembersContainer";
+            addedMembersContainer.className = "added-members-container";
+
+            addedMembersContainer.innerHTML = `
+                <table class="members-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Full Name</th>
+                            <th>Section</th>
+                            <th>Email</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="membersTableBody"></tbody>
+                </table>
+            `;
+
+            const additionalButtons = document.querySelector(".additional-buttons");
+            if (additionalButtons && additionalButtons.parentNode === groupMembersSection) {
+                groupMembersSection.insertBefore(addedMembersContainer, additionalButtons);
+            } else {
+                groupMembersSection.appendChild(addedMembersContainer);
+            }
+        }
+
+        this.membersTableBody = document.getElementById("membersTableBody");
+        return addedMembersContainer;
+    }
+
+    addTeamMember() {
+        const fullNameInput = document.getElementById("groupFullName");
+        const sectionInput = document.getElementById("groupSection");
+        const emailInput = document.getElementById("groupEmail");
+
+        if (!fullNameInput || !sectionInput || !emailInput) {
+            console.error("Team member input fields not found");
+            return;
+        }
+
+        const fullName = fullNameInput.value.trim();
+        const section = sectionInput.value.trim();
+        const email = emailInput.value.trim();
+
+        if (!fullName || !section || !email) {
+            this.showValidationError("Please fill in all fields");
+            return;
+        }
+
+        if (!this.isValidEmail(email)) {
+            this.showValidationError("Please enter a valid email address");
+            return;
+        }
+
+        this.memberCount++;
+
+        if (!this.membersTableBody) {
+            console.error("Members table body not found");
+            return;
+        }
+
+        const row = document.createElement("tr");
+        row.className = "member-row";
+        row.innerHTML = `
+            <td>${this.memberCount}</td>
+            <td>${this.escapeHtml(fullName)}</td>
+            <td>${this.escapeHtml(section)}</td>
+            <td>${this.escapeHtml(email)}</td>
+            <td>
+                <button type="button" class="remove-member-btn">Remove</button>
+            </td>
+        `;
+
+        this.membersTableBody.appendChild(row);
+
+        // Clear input fields
+        fullNameInput.value = "";
+        sectionInput.value = "";
+        emailInput.value = "";
+
+        // Add remove functionality
+        const removeBtn = row.querySelector(".remove-member-btn");
+        if (removeBtn) {
+            removeBtn.addEventListener("click", () => {
+                row.remove();
+                this.updateMemberNumbers();
+            });
+        }
+
+        console.log(`✅ Added team member: ${fullName}`);
+    }
+
+    updateMemberNumbers() {
+        const rows = document.querySelectorAll("#membersTableBody tr");
+        rows.forEach((row, index) => {
+            if (row.cells && row.cells[0]) {
+                row.cells[0].textContent = index + 1;
+            }
+        });
+        this.memberCount = rows.length;
+    }
+
+    // ===== FILE UPLOAD FUNCTIONALITY =====
+    setupFileUpload() {
+        const uploadBtn = document.querySelector(".upload-btn");
+        const uploadInput = document.getElementById("projPdfUpload");
+        
+        if (!uploadBtn || !uploadInput) {
+            console.error("❌ PDF upload elements not found");
+            return;
+        }
+
+        const pdfBtnText = uploadBtn.querySelector(".btn-text");
+        const fileStatus = uploadBtn.querySelector(".file-status");
+
+        uploadBtn.addEventListener("click", () => {
+            console.log("📁 Opening file picker for PDF");
+            uploadInput.click();
+        });
+
+        uploadInput.addEventListener("change", (e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+                const fileSize = (file.size / (1024 * 1024)).toFixed(2);
+                if (fileStatus) {
+                    fileStatus.textContent = `${file.name} (${fileSize} MB)`;
+                    fileStatus.style.color = "#ffffff";
+                }
+                if (pdfBtnText) pdfBtnText.textContent = "Change File";
+                uploadBtn.classList.add("has-file");
+                
+                console.log(`✅ PDF file selected: ${file.name}`);
+            } else {
+                if (fileStatus) {
+                    fileStatus.textContent = "No file chosen";
+                    fileStatus.style.color = "rgba(255,255,255,0.8)";
+                }
+                if (pdfBtnText) pdfBtnText.textContent = "Choose PDF File";
+                uploadBtn.classList.remove("has-file");
+            }
+        });
+    }
+
+    // ===== PICTURE UPLOAD FUNCTIONALITY =====
+    // I-update ang setupPictureUpload function:
+setupPictureUpload() {
+    const uploadPicturesBtn = document.getElementById("triggerPicsUpload");
+    const pictureInput = document.getElementById("projPicsUpload");
+    const picturesSection = document.querySelector('.pictures-section');
+    
+    if (!uploadPicturesBtn || !pictureInput || !picturesSection) {
+        console.error("❌ Picture upload elements not found");
+        return;
+    }
+
+    // Minimum pictures requirement
+    const minPictures = parseInt(picturesSection.getAttribute('data-min-pictures')) || 5;
+    console.log(`Minimum pictures required: ${minPictures}`);
+
+    uploadPicturesBtn.addEventListener("click", () => {
+        console.log("🖼️ Opening file picker for pictures");
+        pictureInput.click();
+    });
+
+    pictureInput.addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) {
+            console.log("No files selected");
+            return;
+        }
+
+        // Validate file types
+        const validFiles = files.filter(file => {
+            return file.type.startsWith('image/');
+        });
+
+        if (validFiles.length !== files.length) {
+            console.warn("Some files were not images and were skipped");
+        }
+
+        // Add valid files to selected pictures
+        this.selectedPictures = this.selectedPictures.concat(validFiles);
+        this.updatePictureUI(minPictures);
+        
+        console.log(`✅ Added ${validFiles.length} valid picture(s), total: ${this.selectedPictures.length}`);
+    });
+
+    // Initialize empty preview
+    this.updatePictureUI(minPictures);
 }
 
-/* ===== Profile Card Styles ===== */
-.profile-section-header {
-  display: none;
+// I-update ang updatePictureUI function:
+updatePictureUI(minPictures = 5) {
+    const picturesPreview = document.getElementById("picsPreview");
+    const uploadPicturesBtn = document.getElementById("triggerPicsUpload");
+    const pictureStatus = uploadPicturesBtn?.querySelector(".picture-status");
+    const picturesBtnText = uploadPicturesBtn?.querySelector(".btn-text");
+
+    // Clear existing preview
+    if (picturesPreview) {
+        picturesPreview.innerHTML = "";
+    }
+
+    // Display each picture
+    this.selectedPictures.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+            const pictureItem = document.createElement("div");
+            pictureItem.className = "picture-item";
+
+            const img = document.createElement("img");
+            img.src = evt.target.result;
+            img.alt = `Project picture ${index + 1}`;
+            img.className = "preview-image";
+
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "remove-picture";
+            removeBtn.setAttribute("data-index", String(index));
+            removeBtn.innerHTML = "×";
+            removeBtn.setAttribute("aria-label", `Remove picture ${index + 1}`);
+
+            pictureItem.appendChild(img);
+            pictureItem.appendChild(removeBtn);
+            if (picturesPreview) picturesPreview.appendChild(pictureItem);
+
+            // Remove picture functionality
+            removeBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const removeIndex = parseInt(e.currentTarget.getAttribute("data-index"));
+                if (!isNaN(removeIndex)) {
+                    this.selectedPictures.splice(removeIndex, 1);
+                    this.updatePictureUI(minPictures);
+                    console.log(`🗑️ Removed picture at index ${removeIndex}`);
+                }
+            });
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Update picture count and status
+    const total = this.selectedPictures.length;
+    
+    if (pictureStatus) {
+        pictureStatus.textContent = `${total} picture(s) selected`;
+        
+        // Update status based on minimum requirement
+        if (total >= minPictures) {
+            pictureStatus.classList.add('has-minimum');
+            pictureStatus.classList.remove('below-minimum');
+        } else {
+            pictureStatus.classList.add('below-minimum');
+            pictureStatus.classList.remove('has-minimum');
+        }
+    }
+    
+    if (picturesBtnText) {
+        picturesBtnText.textContent = total > 0 ? "Add More Pictures" : "Choose Pictures";
+    }
+
+    // Update button color based on requirements
+    this.updateButtonColor(minPictures);
+    
+    // Show/hide validation message
+    this.updatePictureValidationMessage(minPictures);
 }
 
-.profile-card {
-  margin: 16px 26px 40px;
-  padding: 40px 60px;
-  border-radius: 24px;
-  background: #26532b81;
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-  min-height: 700px;
-  display: flex;
-  align-items: flex-start;
-  gap: 60px;
+// I-update ang updateButtonColor function:
+updateButtonColor(minPictures = 5) {
+    const uploadPicturesBtn = document.getElementById("triggerPicsUpload");
+    if (!uploadPicturesBtn) return;
+    
+    const total = this.selectedPictures.length;
+    
+    uploadPicturesBtn.classList.remove('requirements-met', 'requirements-not-met');
+    
+    if (total >= minPictures) {
+        uploadPicturesBtn.classList.add('requirements-met');
+    } else if (total > 0) {
+        uploadPicturesBtn.classList.add('requirements-not-met');
+    }
 }
 
-.profile-card-inner {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  width: 100%;
-  gap: 0;
+// Magdagdag ng bagong function para sa validation message:
+updatePictureValidationMessage(minPictures = 5) {
+    const total = this.selectedPictures.length;
+    const validationMessage = document.getElementById("msgPictureValidation");
+    
+    if (!validationMessage) return;
+    
+    // Clear previous message
+    validationMessage.innerHTML = "";
+    validationMessage.classList.remove("error", "success");
+    validationMessage.style.display = "none";
+    
+    if (total === 0) {
+        // Don't show message if no pictures selected
+        return;
+    }
+    
+    if (total < minPictures) {
+        const needed = minPictures - total;
+        validationMessage.innerHTML = `
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>Minimum ${minPictures} pictures required. You need ${needed} more picture${needed > 1 ? 's' : ''}.</span>
+        `;
+        validationMessage.classList.add("error");
+        validationMessage.style.display = "block";
+    } else {
+        validationMessage.innerHTML = `
+            <i class="fas fa-check-circle"></i>
+            <span>✓ Minimum picture requirement met (${total}/${minPictures})</span>
+        `;
+        validationMessage.classList.add("success");
+        validationMessage.style.display = "block";
+    }
 }
 
-.profile-left {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  margin-right: 0;
-  margin-bottom: 0;
-  flex-shrink: 0;
-}
-
-.avatar-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  width: 100%;
-}
-
-.profile-pic-large {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 5px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
-  margin-bottom: 20px;
-}
-
-.profile-right {
-  display: flex;
-  flex-direction: column;
-  vertical-align: top;
-  flex: 1;
-  width: auto;
-}
-
-.welcome-title {
-  text-align: center;
-  color: #ffffff;
-  font-size: 28px;
-  margin-bottom: 60px;
-  margin-top: -20px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  width: 100%;
-  font-family: "Roboto", sans-serif;
-}
-
-.profile-fields {
-  padding: 0;
-}
-
-.field-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-bottom: 24px;
-}
-
-.field {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.field label {
-  font-size: 10x;
-  color: rgba(255, 255, 255, 0.95);
-  margin-bottom: 10px;
-  font-weight: 300;
-  letter-spacing: 0.3px;
-  font-family: "Roboto", sans-serif;
-}
-
-.field input {
-  padding: 14px 18px;
-  border-radius: 12px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  outline: none;
-  font-size: 14px;
-  font-family: "Roboto", sans-serif;
-  transition: all 0.3s ease;
-}
-
-.field input[readonly] {
-  opacity: 1;
-  cursor: not-allowed;
-}
-
-.field input:focus {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.card-actions {
-  display: flex;
-  gap: 24px;
-  justify-content: center;
-  margin-top: 28px;
-}
-
-.edit-profile,
-.change-password {
-  padding: 14px 40px;
-  border-radius: 30px;
-  border: 2px solid transparent;
-  cursor: pointer;
-  font-weight: 700;
-  transition: all 0.3s ease;
-  font-size: 15px;
-  font-family: "Roboto", sans-serif;
-  letter-spacing: 0.5px;
-}
-
-.edit-profile {
-  background: #1fcc6f;
-  color: #ffffff;
-  box-shadow: 0 8px 20px rgba(15, 168, 80, 0.3);
-}
-
-.edit-profile:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(15, 168, 80, 0.4);
-  background: #1fcc6f;
-}
-
-.change-password {
-  background: #1fcc6f;
-  color: #ffffff;
-  box-shadow: 0 8px 20px rgba(15, 168, 80, 0.3);
-}
-
-.change-password:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(15, 168, 80, 0.4);
-  background: #1fcc6f;
-}
-
-.hero-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.profile-btn {
-  display: block;
-  text-decoration: none;
-  color: inherit;
-}
-
-.profile-btn .profile-section {
-  cursor: pointer;
-  transition: background 0.25s ease, transform 0.15s ease;
-}
-
-.profile-btn .profile-info {
-  transition: background 0.25s ease;
-}
-
-.profile-btn:hover .profile-info {
-  background: rgba(255, 255, 255, 0.1);
-  transform: translateY(-2px);
-}
-
-  CHANGE PASSWORD!
-
-       <div class="content-area">
-        <div class="change-password-card">
-          <h3 class="change-password-title">CHANGE PASSWORD</h3>
-          
-          <form class="change-password-form" id="changePasswordForm">
-            <div class="form-section">
-              <label>New password</label>
-              <div class="password-wrapper">
-                <input 
-                  type="password" 
-                  id="newPassword" 
-                  name="newPassword" 
-                  placeholder="Enter new password"
-                  required
-                >
-                <img src="/Frontend/IMAGES/view.png" alt="Toggle Password" class="toggle-password" onclick="togglePassword('newPassword', this)" />
-              </div>
-            </div>
+    // ===== FORM SUBMISSION FUNCTIONALITY =====
+    initializeSubmitFunctionality() {
+        const submitProjectBtn = document.getElementById("btnSubmitProject");
+        
+        if (submitProjectBtn) {
+            this.originalSubmitBtnState = {
+                html: submitProjectBtn.innerHTML,
+                disabled: submitProjectBtn.disabled
+            };
             
-            <div class="form-section">
-              <label>Confirm password</label>
-              <div class="password-wrapper">
-                <input 
-                  type="password" 
-                  id="confirmPassword" 
-                  name="confirmPassword" 
-                  placeholder="Confirm password"
-                  required
-                >
-                <img src="/Frontend/IMAGES/view.png" alt="Toggle Password" class="toggle-password" onclick="togglePassword('confirmPassword', this)" />
-              </div>
-            </div>
-            
-            <button type="submit" class="change-password-btn">
-              Done
-            </button>
-          </form>
-        </div>  
-      </div>
-    </main>
-  </div>
-
-
-  .content-area {
-flex: 1;
-overflow: auto;
-background: linear-gradient(135deg, #3e8d47 16%, #65DE61 62%, #3e8d47 100%);
+            submitProjectBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                console.log("📤 Submit button clicked");
+                this.openSubmitPopup();
+            });
+        } else {
+            console.error("❌ Submit button not found");
+        }
+
+        this.setupPopupButtons();
+        this.setupPopupCloseButtons();
+    }
+
+    setupPopupButtons() {
+        // Submit popup buttons
+        const confirmSubmitBtn = document.querySelector(".confirm-submit");
+        const cancelSubmitBtn = document.querySelector(".cancel-submit");
+
+        if (confirmSubmitBtn) {
+            confirmSubmitBtn.addEventListener("click", () => this.performSubmit());
+        }
+
+        if (cancelSubmitBtn) {
+            cancelSubmitBtn.addEventListener("click", () => this.closeSubmitPopup());
+        }
+
+        // Generate QR button (in submit popup)
+        const generateQrBtn = document.getElementById("btnGenerateQr");
+        if (generateQrBtn) {
+            generateQrBtn.addEventListener("click", async () => {
+                this.closeSubmitPopup();
+                await this.generateQRCode(this.lastSubmittedProjectData);
+                this.resetSubmitButton();
+            });
+        }
+
+        // QR popup buttons
+        const skipQrBtn = document.getElementById("btnSkipQr");
+        const downloadQrBtn = document.getElementById("btnDownloadQr");
+
+        if (skipQrBtn) {
+            skipQrBtn.addEventListener("click", () => {
+                this.closeQRPopup();
+                this.lastSubmittedProjectData = null;
+                this.clearAllTextFields();
+                this.resetSubmitButton();
+            });
+        }
+
+        if (downloadQrBtn) {
+            downloadQrBtn.addEventListener("click", () => this.downloadQRCode());
+        }
+
+        // Validation popup close button
+        const closeErrorBtn = document.querySelector(".close-error-btn");
+        if (closeErrorBtn) {
+            closeErrorBtn.addEventListener("click", () => this.closeValidationPopup());
+        }
+    }
+
+    setupPopupCloseButtons() {
+        // Add close functionality to all popup close buttons
+        const closeButtons = document.querySelectorAll('.close-btn');
+        closeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const popup = btn.closest('.popup-overlay');
+                if (popup) {
+                    popup.classList.remove('show');
+                    popup.setAttribute('aria-hidden', 'true');
+                    this.deactivateFocusTrapFor(popup);
+                }
+            });
+        });
+
+        // Close popups when clicking outside content
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('popup-overlay')) {
+                e.target.classList.remove('show');
+                e.target.setAttribute('aria-hidden', 'true');
+                this.deactivateFocusTrapFor(e.target);
+            }
+        });
+    }
+
+    // ===== EVENT LISTENERS SETUP =====
+    setupEventListeners() {
+        console.log("🔧 Setting up event listeners...");
+        
+        // Add member button
+        const addMemberBtn = document.getElementById("btnAddGroupMember");
+        if (addMemberBtn) {
+            addMemberBtn.addEventListener("click", () => this.addTeamMember());
+            console.log("✅ Add member button listener added");
+        } else {
+            console.error("❌ Add member button not found");
+        }
+
+        // File uploads
+        this.setupFileUpload();
+        this.setupPictureUpload();
+        
+        console.log("✅ All event listeners setup complete");
+    }
+
+    // ===== VALIDATION FUNCTIONS =====
+    addRealTimeValidation() {
+        const requiredFields = ["projProfessor", "projTitle", "projYear", "projAbstract", "projectStatus"];
+        requiredFields.forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener("input", () => this.validateField(el));
+            el.addEventListener("blur", () => this.validateField(el));
+        });
+        
+        const addMemberBtn = document.getElementById("btnAddGroupMember");
+        if (addMemberBtn) {
+            addMemberBtn.addEventListener("click", () => setTimeout(() => this.validateTeamMembers(), 120));
+        }
+
+        // Abstract counter
+        this.initAbstractCounter();
+    }
+
+    initAbstractCounter() {
+        const abstractField = document.getElementById("projAbstract");
+        if (!abstractField) return;
+        
+        this.validateAbstractLength(abstractField);
+        abstractField.addEventListener("input", () => {
+            this.validateAbstractLength(abstractField);
+        });
+    }
+
+    validateField(field) {
+        if (!field) return true;
+        const value = field.value.trim();
+        const fieldName = field.getAttribute("data-field-name") || field.id;
+
+        field.classList.remove("error-field");
+        const existingError = field.parentNode?.querySelector(".field-error");
+        if (existingError) existingError.remove();
+
+        if (!value) {
+            field.classList.add("error-field");
+            const errorElement = document.createElement("div");
+            errorElement.className = "field-error";
+            errorElement.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${this.getFieldDisplayName(fieldName)} is required`;
+            field.parentNode?.appendChild(errorElement);
+            return false;
+        }
+        return true;
+    }
+
+    validateTeamMembers() {
+        const teamMembers = document.querySelectorAll("#membersTableBody tr");
+        const teamMembersSection = document.querySelector(".group-members-columns");
+        if (!teamMembersSection) return teamMembers.length > 0;
+        
+        const existingError = teamMembersSection.querySelector(".team-members-error");
+        if (existingError) existingError.remove();
+        
+        if (teamMembers.length === 0) {
+            const errorElement = document.createElement("div");
+            errorElement.className = "team-members-error";
+            errorElement.innerHTML = `<i class="fas fa-exclamation-circle"></i> Please add at least one team member`;
+            teamMembersSection.appendChild(errorElement);
+            return false;
+        }
+        return true;
+    }
+
+    validateAbstractLength(field) {
+        if (!field) return true;
+        const maxLength = 500;
+        let currentLength = field.value.length;
+        
+        if (currentLength > maxLength) {
+            field.value = field.value.substring(0, maxLength);
+            currentLength = maxLength;
+        }
+        
+        return true;
+    }
+
+    // ===== POPUP MANAGEMENT =====
+    openSubmitPopup() {
+        const submitPopup = document.getElementById("popSubmitConfirm");
+        if (!submitPopup) {
+            console.error("❌ Submit popup not found");
+            return;
+        }
+        
+        const validationResult = this.validateFormBeforeSubmit();
+        if (!validationResult.isValid) {
+            this.showValidationError(validationResult.message);
+            this.highlightInvalidFields(validationResult.invalidFields);
+            return;
+        }
+        
+        submitPopup.classList.add("show");
+        submitPopup.setAttribute("aria-hidden", "false");
+        this.enableFocusTrapFor(submitPopup);
+        
+        console.log("📋 Submit popup opened");
+    }
+
+    closeSubmitPopup() {
+        const submitPopup = document.getElementById("popSubmitConfirm");
+        if (!submitPopup) return;
+        submitPopup.classList.remove("show");
+        submitPopup.setAttribute("aria-hidden", "true");
+        this.deactivateFocusTrapFor(submitPopup);
+        console.log("📋 Submit popup closed");
+    }
+
+    openQRPopup() {
+        const qrPopup = document.getElementById("popQrCode");
+        if (!qrPopup) return;
+        qrPopup.classList.add("show");
+        qrPopup.setAttribute("aria-hidden", "false");
+        this.enableFocusTrapFor(qrPopup);
+        
+        console.log("🔷 QR popup opened");
+    }
+
+    closeQRPopup() {
+        const qrPopup = document.getElementById("popQrCode");
+        if (!qrPopup) return;
+        qrPopup.classList.remove("show");
+        qrPopup.setAttribute("aria-hidden", "true");
+        
+        const display = document.getElementById("qrCodeBox");
+        if (display) display.innerHTML = "";
+        this.qrCodeInstance = null;
+        this.deactivateFocusTrapFor(qrPopup);
+        
+        console.log("🔷 QR popup closed");
+    }
+
+    closeValidationPopup() {
+        const validationPopup = document.getElementById("popValidation");
+        if (!validationPopup) return;
+        validationPopup.classList.remove("show");
+        validationPopup.setAttribute("aria-hidden", "true");
+        this.deactivateFocusTrapFor(validationPopup);
+        console.log("❌ Validation popup closed");
+    }
+
+    // ===== FORM VALIDATION =====
+   validateFormBeforeSubmit() {
+    const professor = document.getElementById("projProfessor")?.value.trim() || "";
+    const title = document.getElementById("projTitle")?.value.trim() || "";
+    const year = document.getElementById("projYear")?.value.trim() || "";
+    const abstract = document.getElementById("projAbstract")?.value.trim() || "";
+    const status = document.getElementById("projectStatus")?.value || "";
+    const category = this.currentCategory || "";
+    const teamMembers = document.querySelectorAll("#membersTableBody tr");
+    const picturesSection = document.querySelector('.pictures-section');
+    const minPictures = picturesSection ? parseInt(picturesSection.getAttribute('data-min-pictures')) || 5 : 5;
+    const pictureCount = this.selectedPictures.length;
+    
+    const invalidFields = [];
+    
+    if (!professor) invalidFields.push({ field: "projProfessor", message: "Professor is required" });
+    if (!title) invalidFields.push({ field: "projTitle", message: "Project Title is required" });
+    if (!year) invalidFields.push({ field: "projYear", message: "Academic Year is required" });
+    if (!abstract) invalidFields.push({ field: "projAbstract", message: "Abstract is required" });
+    if (!status) invalidFields.push({ field: "projectStatus", message: "Project Status is required" });
+    if (!category) invalidFields.push({ field: "category", message: "Please select a project category" });
+    if (abstract && abstract.length > 500) invalidFields.push({ field: "projAbstract", message: "Abstract must be 500 characters or less" });
+    if (teamMembers.length === 0) invalidFields.push({ field: "team-members", message: "At least one team member is required" });
+    if (pictureCount < minPictures) invalidFields.push({ field: "pictures", message: `Minimum ${minPictures} project pictures are required` });
+    
+    return {
+        isValid: invalidFields.length === 0,
+        message: invalidFields.length ? `Please fix the following issues:\n• ${invalidFields.map(f => f.message).join("\n• ")}` : "",
+        invalidFields
+    };
+}
+
+// I-update ang highlightInvalidFields function para isama ang pictures:
+highlightInvalidFields(invalidFields) {
+    document.querySelectorAll(".error-field").forEach(f => f.classList.remove("error-field"));
+    document.querySelectorAll(".field-error, .length-error, .team-members-error").forEach(e => e.remove());
+    
+    invalidFields.forEach((invalid) => {
+        switch (invalid.field) {
+            case "projProfessor":
+            case "projTitle":
+            case "projYear":
+            case "projAbstract":
+            case "projectStatus": {
+                const fld = document.getElementById(invalid.field);
+                if (fld) {
+                    fld.classList.add("error-field");
+                    this.validateField(fld);
+                }
+                break;
+            }
+            case "team-members":
+                this.validateTeamMembers();
+                break;
+            case "pictures":
+                this.updatePictureValidationMessage();
+                break;
+        }
+    });
+}
+  // ===== QR CODE FUNCTIONALITY =====
+    async testQRCodeFunctionality() {
+        try {
+            await this.ensureQRCodeLibLoaded();
+            const testDiv = document.createElement("div");
+            try {
+                new window.QRCode(testDiv, { text: "test", width: 64, height: 64 });
+                console.log("✅ QR Code functionality test passed");
+                return true;
+            } catch (err) {
+                console.error("❌ QR Code creation failed:", err);
+                return false;
+            }
+        } catch (err) {
+            console.warn("QRCode lib not available:", err);
+            return false;
+        }
+    }
+
+    async ensureQRCodeLibLoaded() {
+        return new Promise((resolve, reject) => {
+            if (typeof window.QRCode !== "undefined") return resolve(window.QRCode);
+
+            const existing = Array.from(document.scripts).find(s => s.src && s.src.includes("qrcode.min.js"));
+            if (existing) {
+                existing.addEventListener("load", () => resolve(window.QRCode));
+                existing.addEventListener("error", () => reject(new Error("Failed to load QRCode library")));
+                return;
+            }
+
+            const script = document.createElement("script");
+            script.src = this.QR_LIB_CDN;
+            script.async = true;
+            script.onload = () => {
+                if (typeof window.QRCode !== "undefined") resolve(window.QRCode);
+                else reject(new Error("QRCode library loaded but global QRCode not present"));
+            };
+            script.onerror = () => reject(new Error("Failed to load QRCode library"));
+            document.head.appendChild(script);
+        });
+    }
+
+    async generateQRCode(projectData = null) {
+        const qrCodeDisplay = document.getElementById("qrCodeBox");
+        if (!qrCodeDisplay) {
+            console.error("❌ QR display element not found");
+            return;
+        }
+
+        try {
+            await this.ensureQRCodeLibLoaded();
+        } catch (err) {
+            this.showValidationError("Unable to load QR generator. Please check your connection.");
+            console.error("❌ QR library load failed:", err);
+            return;
+        }
+
+        qrCodeDisplay.innerHTML = '<div class="qr-loading">Generating QR Code...</div>';
+        
+        try {
+            const projectDataToUse = projectData || this.generateProjectData();
+            const qrUrl = this.generateAccessibleURL(projectDataToUse);
+
+            qrCodeDisplay.innerHTML = "";
+            this.qrCodeInstance = new window.QRCode(qrCodeDisplay, {
+                text: qrUrl,
+                width: 350,
+                height: 350,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: window.QRCode.CorrectLevel?.Q ?? 3,
+                margin: 8
+            });
+
+            this.openQRPopup();
+            console.log("🔷 QR Code generated successfully");
+        } catch (err) {
+            qrCodeDisplay.innerHTML = '<div class="qr-error">Error generating QR Code.</div>';
+            console.error("❌ QR generation error:", err);
+        }
+    }
+
+    async downloadQRCode() {
+        const container = document.getElementById("qrCodeBox");
+        if (!container) {
+            alert("Generate the QR Code first!");
+            return;
+        }
+
+        const canvas = container.querySelector("canvas");
+        const img = container.querySelector("img");
+
+        if (canvas) {
+            const link = document.createElement("a");
+            link.download = "capstone-project-qr.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+            console.log("📥 QR Code downloaded");
+            return;
+        }
+
+        if (img) {
+            const link = document.createElement("a");
+            link.download = "capstone-project-qr.png";
+            link.href = img.src;
+            link.click();
+            console.log("📥 QR Code downloaded");
+            return;
+        }
+
+        alert("No QR Code available to download.");
+    }
+
+    // ===== HELPER METHODS =====
+    escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    }
+
+    getFieldDisplayName(fieldId) {
+        const map = {
+            projProfessor: "Professor",
+            projTitle: "Project Title",
+            projYear: "Academic Year",
+            projAbstract: "Abstract",
+            projectStatus: "Project Status"
+        };
+        return map[fieldId] || fieldId;
+    }
+
+    showValidationError(message) {
+        const validationPopup = document.getElementById("popValidation");
+        if (validationPopup && validationPopup.querySelector("#validationMessage")) {
+            validationPopup.querySelector("#validationMessage").textContent = message;
+            validationPopup.classList.add("show");
+            validationPopup.setAttribute("aria-hidden", "false");
+        } else {
+            alert(message);
+        }
+    }
+
+    resetSubmitButton() {
+        const submitProjectBtn = document.getElementById("btnSubmitProject");
+        if (submitProjectBtn && this.originalSubmitBtnState) {
+            submitProjectBtn.innerHTML = this.originalSubmitBtnState.html;
+            submitProjectBtn.disabled = this.originalSubmitBtnState.disabled;
+        }
+    }
+
+    clearAllTextFields() {
+        // Clear form fields
+        const capstoneForm = document.getElementById("capstoneForm");
+        if (capstoneForm) capstoneForm.reset();
+        
+        // Clear specific fields
+        ["projProfessor","projTitle","projYear","projAbstract","groupFullName","groupSection","groupEmail"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+        });
+        
+        // Clear members table
+        if (this.membersTableBody) this.membersTableBody.innerHTML = "";
+        this.memberCount = 0;
+        
+        // Reset file upload
+        const fileStatus = document.querySelector(".file-status");
+        const pdfBtnText = document.querySelector(".upload-btn .btn-text");
+        const uploadBtn = document.querySelector(".upload-btn");
+        const uploadInput = document.getElementById("projPdfUpload");
+        
+        if (fileStatus) fileStatus.textContent = "No file chosen";
+        if (pdfBtnText) pdfBtnText.textContent = "Choose PDF File";
+        if (uploadBtn) uploadBtn.classList.remove("has-file");
+        if (uploadInput) uploadInput.value = "";
+        
+        // Reset pictures
+     this.selectedPictures = [];
+    const picturesPreview = document.getElementById("picsPreview");
+    const pictureInput = document.getElementById("projPicsUpload");
+    
+    if (picturesPreview) picturesPreview.innerHTML = "";
+    if (pictureInput) pictureInput.value = "";
+    
+    // Update picture UI
+    const pictureStatusEls = document.querySelectorAll(".picture-status");
+    pictureStatusEls.forEach(el => {
+        el.textContent = "No pictures chosen";
+        el.classList.remove('has-minimum', 'below-minimum');
+    });
+    
+    const uploadPicturesBtn = document.getElementById("triggerPicsUpload");
+    if (uploadPicturesBtn) {
+        const picturesBtnTextEl = uploadPicturesBtn.querySelector(".btn-text");
+        if (picturesBtnTextEl) picturesBtnTextEl.textContent = "Choose Pictures";
+        uploadPicturesBtn.classList.remove("requirements-met", "requirements-not-met");
+        
+        // Get min pictures requirement
+        const picturesSection = document.querySelector('.pictures-section');
+        const minPictures = picturesSection ? parseInt(picturesSection.getAttribute('data-min-pictures')) || 5 : 5;
+        this.updatePictureUI(minPictures);
+    }
+        
+        // Reset category
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const selectedCategorySpan = document.getElementById('selectedCategory');
+        const categoryInput = document.getElementById('projectCategory');
+        this.setActiveCategory('applicationDevelopment', categoryButtons, selectedCategorySpan, categoryInput);
+        
+        // Reset errors
+        document.querySelectorAll(".error-field").forEach(f => f.classList.remove("error-field"));
+        document.querySelectorAll(".field-error, .length-error, .char-counter, .team-members-error").forEach(e => e.remove());
+        
+        console.log("🧹 Form cleared successfully");
+    }
+
+    generateProjectData() {
+        const title = document.getElementById("projTitle")?.value || "Untitled";
+        const professor = document.getElementById("projProfessor")?.value || "Unknown";
+        const year = Number(document.getElementById("projYear")?.value) || new Date().getFullYear();
+        const abstract = document.getElementById("projAbstract")?.value || "No abstract";
+        const status = document.getElementById("projectStatus")?.value || "PENDING";
+        const category = this.currentCategory || "applicationDevelopment";
+
+        const students = [];
+        const rows = document.querySelectorAll("#membersTableBody tr");
+        rows.forEach((row) => {
+            const cells = row.querySelectorAll("td");
+            if (cells.length >= 4) {
+                students.push({
+                    name: cells[1].textContent.trim(),
+                    courseSection: cells[2].textContent.trim(),
+                    email: cells[3].textContent.trim()
+                });
+            }
+        });
+
+        return {
+            title,
+            year,
+            abstractDescription: abstract,
+            professor,
+            capstoneStatus: status,
+            category: category,
+            students
+        };
+    }
+
+    generateAccessibleURL(projectData) {
+        const ip = "192.168.100.58";
+        const port = "5501";
+        const compressed = {
+            t: projectData.title?.slice(0, 100),
+            p: projectData.professor?.slice(0, 50),
+            y: projectData.year,
+            a: projectData.abstractDescription?.slice(0, 300),
+            s: projectData.capstoneStatus,
+            c: projectData.category,
+            m: projectData.students,
+            id: projectData.id
+        };
+        const encoded = encodeURIComponent(JSON.stringify(compressed));
+        return `http://${ip}:${port}/Frontend/HTML/DisplayQrCode.html?data=${encoded}`;
+    }
+
+    // ===== FOCUS TRAP MANAGEMENT =====
+    isVisible(el) {
+        if (!el) return false;
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    activateFocusTrap(modal) {
+        if (!modal) return () => {};
+        
+        const focusableSelector = 'a[href], area[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        
+        modal.setAttribute("tabindex", "-1");
+        modal.focus();
+
+        const getFocusable = () => {
+            return Array.from(modal.querySelectorAll(focusableSelector)).filter(this.isVisible);
+        };
+
+        const keyHandler = (e) => {
+            if (e.key === "Tab") {
+                const focusable = getFocusable();
+                if (!focusable.length) {
+                    e.preventDefault();
+                    return;
+                }
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                
+                if (e.shiftKey) {
+                    if (document.activeElement === first || document.activeElement === modal) {
+                        e.preventDefault();
+                        last.focus();
+                    }
+                } else {
+                    if (document.activeElement === last || document.activeElement === modal) {
+                        e.preventDefault();
+                        first.focus();
+                    }
+                }
+            }
+        };
+
+        modal.addEventListener("keydown", keyHandler);
+        
+        return () => {
+            modal.removeEventListener("keydown", keyHandler);
+            modal.removeAttribute("tabindex");
+        };
+    }
+
+    enableFocusTrapFor(modal) {
+        if (!modal) return;
+        const existing = this.focusTrapDeactivators.get(modal);
+        if (existing) existing();
+        const deact = this.activateFocusTrap(modal);
+        this.focusTrapDeactivators.set(modal, deact);
+    }
+
+    deactivateFocusTrapFor(modal) {
+        if (!modal) return;
+        const deact = this.focusTrapDeactivators.get(modal);
+        if (typeof deact === "function") {
+            deact();
+            this.focusTrapDeactivators.delete(modal);
+        }
+    }
+
+    // ===== GLOBAL EVENT LISTENERS =====
+    setupGlobalEventListeners() {
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                this.closeSubmitPopup();
+                this.closeQRPopup();
+                this.closeValidationPopup();
+            }
+        });
+    }
+}
+
+// Initialize the form when script loads
+document.addEventListener('DOMContentLoaded', function() {
+    if (document.querySelector('.form-container')) {
+        window.capstoneForm = new CapstoneSubmissionForm();
+        console.log("🎯 Capstone Submission Form initialized successfully!");
+    }
+});
+
+// For dynamic loading
+if (typeof window.initializeCapstoneForm === 'undefined') {
+    window.initializeCapstoneForm = function() {
+        return new CapstoneSubmissionForm();
+    };
 }
-
-.hero-image {
-width: 100%;
-height: 100%;
-object-fit: cover;
-display: block;
-}
-
-::-webkit-scrollbar {
-width: 8px;
-height: 8px;
-}
-
-::-webkit-scrollbar-track {
-background: rgba(255, 255, 255, 0.05);
-}
-
-::-webkit-scrollbar-thumb {
-background: rgba(255, 255, 255, 0.2);
-border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-background: rgba(255, 255, 255, 0.3);
-}
-
-.change-password-card {
-margin: 40px auto;
-padding: 40px 60px;
-border-radius: 24px;
-background: #26532b81;
-border: 2px solid rgba(255,255,255,0.12);
-box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-max-width: 500px;
-width: 100%;
-display: flex;
-flex-direction: column;
-align-items: center;
-}
-
-.change-password-title {
-color: rgba(255, 255, 255, 0.95);
-padding: 0 0 30px 0;
-font-weight: 700;
-letter-spacing: 1.5px;
-font-size: 16px;
-text-align: center;
-margin: 0;
-font-family: 'Roboto', sans-serif;
-}
-
-.change-password-form {
-display: flex;
-flex-direction: column;
-gap: 24px;
-width: 100%;
-font-family: 'Roboto', sans-serif;
-margin-top: 40px;
-}
-
-.form-section {
-display: flex;
-flex-direction: column;
-width: 100%;
-font-family: 'Roboto', sans-serif;
-}
-
-.form-section label {
-font-size: 14px;
-color: rgba(255, 255, 255, 0.95);
-margin-bottom: 10px;
-font-weight: 600;
-letter-spacing: 0.3px;
-font-family: 'Roboto', sans-serif;
-text-align: left;
-display: block;
-}
-
-.password-wrapper {
-position: relative;
-display: flex;
-align-items: center;
-width: 100%;
-}
-
-.password-wrapper input {
-width: 100%;
-padding: 14px 18px;
-padding-right: 45px;
-border-radius: 12px;
-border: 2px solid rgba(255, 255, 255, 0.3);
-background: rgba(255, 255, 255, 0.1);
-color: #fff;
-outline: none;
-font-size: 14px;
-font-family: 'Roboto', sans-serif;
-transition: all 0.3s ease;
-text-align: start;
-box-sizing: border-box;
-}
-
-.password-wrapper input::placeholder {
-color: rgba(255, 255, 255, 0.6);
-}
-
-.password-wrapper input:focus {
-  background: rgba(255, 255, 255, 0.12);
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  caret-color: #55B960
-}
-
-.toggle-password {
-position: absolute;
-right: 15px;
-background: none;
-border: none;
-cursor: pointer;
-padding: 0;
-display: flex;
-align-items: center;
-justify-content: center;
-width: 20px;
-height: 20px;
-transition: width 0.3s ease, height 0.3s ease;
-}
-
-.toggle-password:hover {
-opacity: 0.8;
-}
-
-.toggle-password img {
-width: 100%;
-height: 100%;
-object-fit: contain;
-}
-
-.change-password-btn {
-padding: 14px 40px;
-border-radius: 30px;
-border: 2px solid transparent;
-background: linear-gradient(180deg, #1fcc6f, #0fa850);
-color: #ffffff;
-font-weight: 700;
-font-size: 15px;
-font-family: 'Roboto', sans-serif;
-letter-spacing: 0.5px;
-cursor: pointer;
-transition: all 0.3s ease;
-box-shadow: 0 8px 20px rgba(15, 168, 80, 0.3);
-margin-top: 20px;
-align-self: center;
-}
-
-.change-password-btn:hover {
-transform: translateY(-2px);
-box-shadow: 0 12px 28px rgba(15, 168, 80, 0.4);
-background: linear-gradient(180deg, #2dd97a, #12b85a);
-}
-
-.change-password-btn:active {
-transform: translateY(0);
-}
-
-
-CHANGE PASS 2
-<!-- Content Area -->
-        <div class="content-area">
-          <div class="profile-card">
-            <div class="profile-header">
-              <div class="avatar-container">
-                <img src="/Frontend/IMAGES/logo.png" alt="Profile" class="profile-avatar">
-              </div>
-              <h1 class="welcome-title">WELCOME TO E-CAPSTONE!</h1>
-            </div>
-
-            <div class="profile-info-section">
-              <div class="info-grid">
-                <div class="info-field">
-                  <label>Fullname</label>
-                  <input type="text" id="Fullname" value="" readonly>
-                </div>
-                <div class="info-field">
-                  <label>Email</label>
-                  <input type="text" id="email" value="" readonly>
-                </div>
-                <div class="info-field">
-                  <label>ID number</label>
-                  <input type="text" id="idnumber" value="" readonly>
-                </div>
-              </div>
-            </div>
-
-            <div class="profile-actions">
-              <button class="action-btn edit-btn" id="editProfileBtn">Edit Profile</button>
-              <a href="/Frontend/HTML/changespassprofile.html" class="action-btn change-pass-btn" id="changePassBtn">Change Password</a>
-            </div>
-          </div>
-
-          <!-- Edit Profile Form (Hidden by default) -->
-          <div class="edit-profile-overlay" id="editProfileOverlay">
-            <div class="edit-profile-card">
-              <div class="edit-profile-header">
-                <h2>EDIT PROFILE</h2>
-              </div>
-
-              <form class="edit-profile-form" id="editProfileForm">
-                <div class="form-grid">
-                  <div class="form-field">
-                    <label for="editFullname">Fullname</label>
-                    <input type="text" id="editFullname" value="" required>
-                  </div>
-                  <div class="form-field">
-                    <label for="editEmail">Email</label>
-                    <input type="email" id="editEmail" value="" required>
-                  </div>
-                  <div class="form-field">
-                    <label for="editIdNumber">ID Number</label>
-                    <input type="text" id="editIdNumber" value="" required>
-                  </div>
-                </div>
-
-                <div class="form-actions">
-                  <button type="submit" class="action-btn save-btn">Save Changes</button>
-                  <button type="button" class="action-btn cancel-btn" id="cancelEdit">Cancel</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
-
-    <!-- Success Popup for Profile Update -->
-   <!-- Success Popup for Profile Update -->
-<div id="successPopup" class="popup success-popup">
-  <div class="popup-content">
-    ...
-    <div class="success-actions">
-      <button type="button" class="success-btn" id="successDoneBtn">Done</button>
-    </div>
-  </div>
-</div>
-
-/* Content Area */
-
-.content-area {
-  flex: 1;
-  display: flex;           /* added */
-  justify-content: center; /* horizontal center */
-  align-items: center;     /* vertical center */
-  overflow: auto;
-  background: linear-gradient(135deg, #3e8d47 16%, #65DE61 62%, #3e8d47 100%);
-  padding: 20px;           /* optional spacing on small screens */
-}
-
-.change-password-card {
-  padding: 40px 60px;
-  border-radius: 24px;
-  background: #26532b81;
-  border: 2px solid rgba(255,255,255,0.12);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-  max-width: 500px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.change-password-title {
-  color: rgba(255, 255, 255, 0.95);
-  padding: 0 0 30px 0;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  font-size: 16px;
-  text-align: center;
-  margin: 0;
-  font-family: 'Roboto', sans-serif;
-}
-
-.change-password-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px; /* Reduced from 24px for tighter spacing */
-  width: 100%;
-  font-family: 'Roboto', sans-serif;
-  margin-top: 40px;
-}
-
-/* ===== FORM SECTIONS AND LABELS ===== */
-.form-section {
-  margin-bottom: 8px; /* Space between each password field */
-}
-
-.form-section label {
-  display: block;
-  font-size: 16px; /* Smaller font size */
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 8px; /* Space between label and input */
-  font-family: 'Roboto', sans-serif;
-  letter-spacing: 0.3px;
-}
-
-/* Error messages */
-.error-msg {
-  display: block;
-  font-size: 12px;
-  color: #ff9a3d;
-  margin-top: 6px;
-  min-height: 18px;
-  font-weight: 500;
-  transition: all 0.3s ease;
-  font-family: 'Roboto', sans-serif;
-  letter-spacing: 0.2px;
-  margin-left: 10px; /* adjust this value for desired right shift */
-}
-
-
-/* Password wrapper adjustments */
-.password-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  margin-bottom: 4px; /* Small space below input */
-}
-
-.password-wrapper input {
-  width: 100%;
-  padding: 14px 18px;
-  padding-right: 45px;
-  border-radius: 12px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  outline: none;
-  font-size: 14px;
-  font-family: 'Roboto', sans-serif;
-  transition: all 0.3s ease;
-  text-align: start;
-  box-sizing: border-box;
-}
-
-.password-wrapper input::placeholder {
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.password-wrapper input:focus {
-  background: rgba(255, 255, 255, 0.12);
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  caret-color: #55B960;
-}
-
-.toggle-password {
-  position: absolute;
-  right: 15px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  transition: width 0.3s ease, height 0.3s ease;
-}
-
-.toggle-password:hover {
-  opacity: 0.8;
-}
-
-.toggle-password img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* Container for buttons */
-.form-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  margin-top: 30px;
-  width: 100%;
-  flex-wrap: wrap;
-}
-
-/* Done Button (Primary) */
-.change-password-btn {
-  padding: 14px 40px;
-  border-radius: 30px;
-  border: 2px solid transparent;
-  background:  #1fcc6f;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 15px;
-  font-family: 'Roboto', sans-serif;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 8px 20px rgba(15, 168, 80, 0.3);
-  min-width: 140px;
-  text-align: center;
-  margin: 0;
-}
-
-/* Cancel Button (Secondary) */
-.cancel-btn {
-  padding: 14px 40px;
-  border-radius: 30px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 15px;
-  font-family: 'Roboto', sans-serif;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-  min-width: 140px;
-  text-align: center;
-  margin: 0;
-}
-
-/* Hover effects */
-.change-password-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(15, 168, 80, 0.4);
-  background:  #12b85a;
-}
-
-.cancel-btn:hover {
-  transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.2);
-}
-
-/* Active states */
-.change-password-btn:active,
-.cancel-btn:active {
-  transform: translateY(0);
-}
-
-.profile-btn {
-  display: block;
-  text-decoration: none;
-  color: inherit;
-}
-
-.profile-btn .profile-section {
-  cursor: pointer;
-  transition: background 0.25s ease, transform 0.15s ease;
-}
-
-.profile-btn .profile-info {
-  transition: background 0.25s ease;
-}
-
-.profile-btn:hover .profile-info {
-  background: rgba(255, 255, 255, 0.1);
-  transform: translateY(-2px);
-}
-
-        <!-- Content Area -->
-<div class="content-area">
-  <div class="change-password-card">
-    <h3 class="change-password-title">CHANGE PASSWORD</h3>
-
-    <form class="change-password-form" id="changePasswordForm">
-
-      <!-- New Password -->
-      <div class="form-section">
-        <label>New Password</label>
-        <div class="password-wrapper">
-          <input type="password" id="newPassword" placeholder="Enter new password" required>
-          <img src="/Frontend/IMAGES/view.png" alt="Toggle Password" class="toggle-password" />
-        </div>
-        <small id="newPasswordError" class="error-msg"></small>
-      </div>
-
-      <!-- Confirm Password -->
-      <div class="form-section">
-        <label>Confirm Password</label>
-        <div class="password-wrapper">
-          <input type="password" id="confirmPassword" placeholder="Confirm new password" required>
-          <img src="/Frontend/IMAGES/view.png" alt="Toggle Password" class="toggle-password" />
-        </div>
-        <small id="confirmPasswordError" class="error-msg"></small>
-      </div>
-
-
-
-      GAMEDEV 
-    /* ===== FORM CONTAINER ===== */
-.form-container {
-  padding: 24px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.form-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: linear-gradient(135deg, #0B280F 0%, #24632C 50%, #0B280F 100%);
-  padding: 16px 20px;
-  border-radius: 8px 8px 0 0;
-  margin-bottom: 0;
-}
-
-.form-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #ffffff;
-}
-
-.form-category {
-  font-size: 16px;
-  font-weight: 600;
-  color: #ffffff;
-}
-
-.capstone-form {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  background: rgba(11, 40, 15, 0.5);
-  padding: 24px;
-  border: 1px solid rgba(85, 185, 96, 0.3);
-  border-radius: 0 0 8px 8px;
-}
-
-.form-column {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.form-group label {
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.form-group input,
-.form-group textarea,
-.form-group select {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(85, 185, 96, 0.3);
-  border-radius: 6px;
-  padding: 10px 12px;
-  color: #ffffff;
-  font-family: 'Roboto', sans-serif;
-  font-size: 13px;
-  transition: all 0.3s ease;
-}
-
-.form-group input::placeholder,
-.form-group textarea::placeholder {
-  color: rgba(255, 255, 255, 0.3);
-}
-
-.form-group input:focus,
-.form-group textarea:focus,
-.form-group select:focus {
-  outline: none;
-  background: rgba(255, 255, 255, 0.08);
-  border-color: #55B960;
-  box-shadow: 0 0 8px rgba(85, 185, 96, 0.2);
-}
-
-.form-group textarea {
-  resize: vertical;
-  min-height: 100px;
-}
-
-.file-input-wrapper,
-.member-input-wrapper {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.file-input-wrapper input[type="file"],
-.member-input-wrapper input[type="text"] {
-  flex: 1;
-}
-
-.btn-icon {
-  width: 40px;
-  height: 40px;
-  background: #55B960;
-  border: none;
-  border-radius: 6px;
-  color: #ffffff;
-  font-size: 18px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.btn-icon:hover {
-  background: #3fc26b;
-  transform: scale(1.05);
-}
-
-.button-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.btn {
-  padding: 10px 16px;
-  border: none;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-family: 'Roboto', sans-serif;
-}
-
-.btn-primary {
-  background: #3fc26b;
-  color: #ffffff;
-  border: none;
-  padding: 14px 40px;
-  border-radius: 28px;
-  margin-top: 8px;
-  font-size: 15px;
-  box-shadow: 0 4px 14px rgba(31, 162, 74, 0.25);
-  transition: all 0.3s ease;
-}
-
-.btn-primary:hover {
-  background: #2db85d;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(31, 162, 74, 0.35);
-}
-
-.btn-secondary {
-  background: linear-gradient(180deg, #3fc26b, #1fa24a);
-  color: #ffffff;
-  border: 1px solid rgba(31, 162, 74, 0.35);
-}
-
-.btn-secondary:hover {
-  background: linear-gradient(180deg, #4fdc7d, #22b554);
-}
-
-<div class="content-area">
-          <div class="form-container">
-            <div class="form-header">
-              <span class="form-title">Capstone Project Information</span>
-              <span class="form-category">Game Development</span>
-            </div>
-
-            <form class="capstone-form">
-              <!-- Left Column -->
-              <div class="form-column">
-                <div class="form-group">
-                  <label for="professor">Professor</label>
-                  <input
-                    type="text"
-                    id="professor"
-                    name="professor"
-                    placeholder=""
-                  />
-                </div>
-
-                <div class="form-group">
-                  <label for="title">Title</label>
-                  <input type="text" id="title" name="title" placeholder="" />
-                </div>
-
-                <div class="form-group">
-                  <label for="year">Year</label>
-                  <input type="text" id="year" name="year" placeholder="" />
-                </div>
-
-                <div class="form-group">
-                  <label for="abstract">Abstract</label>
-                  <textarea
-                    id="abstract"
-                    name="abstract"
-                    rows="5"
-                    placeholder=""
-                  ></textarea>
-                </div>
-              </div>
-
-              <!-- Right Column -->
-              <div class="form-column">
-                <div class="form-group">
-                  <label for="status">Status</label>
-                  <select id="status" name="status">
-                    <option value="">Select status</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Redefense">Redefense</option>
-                    <option value="Rejected">Rejected</option>
-                  </select>
-                </div>
-
-                <div class="form-group">
-                  <label for="upload">Upload PDF file</label>
-                  <input type="file" id="upload" name="upload" accept=".pdf" />
-                </div>
-                <div class="form-group">
-                  <label for="member">Add member</label>
-                  <div class="member-input-wrapper">
-                    <input
-                      type="text"
-                      id="member"
-                      name="member"
-                      placeholder=""
-                    />
-                    <button type="button" class="btn-icon">+</button>
-                  </div>
-                </div>
-
-                <div class="button-group">
-                  <button type="button" class="btn btn-secondary">
-                    Upload Project
-                  </button>
-                  <button type="button" class="btn btn-secondary">
-                    Update
-                  </button>
-                  <button type="button" class="btn btn-secondary">
-                    Generate QR code
-                  </button>
-                  <button type="submit" class="btn btn-primary">Submit</button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </main>
-    </div>
-
-     <!-- QR Code Modal -->
-    <div class="modal" id="qrModal">
-        <div class="modal-content">
-            <span class="close">&times;</span>
-            <h3>Project QR Code</h3>
-            <div class="qr-container" id="qrContainer">
-                <!-- QR code will be generated here -->
-            </div>
-            <p>Scan this QR code to view project details</p>
-        </div>
-    </div>

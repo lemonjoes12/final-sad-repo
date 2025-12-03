@@ -18,10 +18,21 @@
     <div class="container">
         <header class="page-header">
             <div class="header-content">
+                <!-- PROJECT STATUS BADGE -->
+                <div class="project-status-header" id="projectStatusBadge">
+                    <span class="status-pending">Pending Review</span>
+                </div>
+                
                 <h1>Capstone Project Information</h1>
-                <p class="project-category">Game Development</p>
+                
+                <!-- PROJECT CATEGORY BADGE -->
+                <div class="project-category-badge" id="projectCategoryBadge">
+                    <i class="fas fa-tag"></i>
+                    <span>Application Development</span>
+                </div>
             </div>
             <div class="header-decoration">
+                <div class="decoration-circle"></div>
                 <div class="decoration-circle"></div>
                 <div class="decoration-circle"></div>
             </div>
@@ -69,6 +80,47 @@
                     <div class="info-content">
                         <label>Project ID</label>
                         <div class="info-value" id="projectId">Not specified</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECT STATUS & CATEGORY -->
+        <section class="info-section">
+            <h2><i class="fas fa-clipboard-check"></i> Project Status & Category</h2>
+            
+            <div class="status-category-container">
+                <!-- STATUS CARD -->
+                <div class="status-card">
+                    <div class="status-header">
+                        <i class="fas fa-tasks"></i>
+                        <h3>Project Status</h3>
+                    </div>
+                    <div class="status-body">
+                        <div class="status-indicator" id="statusIndicator">
+                            <div class="status-dot status-pending"></div>
+                            <span id="statusText">Pending Review</span>
+                        </div>
+                        <div class="status-description" id="statusDescription">
+                            Project is awaiting review from the committee.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- CATEGORY CARD -->
+                <div class="category-card">
+                    <div class="category-header">
+                        <i class="fas fa-tags"></i>
+                        <h3>Project Category</h3>
+                    </div>
+                    <div class="category-body">
+                        <div class="category-type" id="categoryType">
+                            <i class="fas fa-laptop-code"></i>
+                            <span>Application Development</span>
+                        </div>
+                        <div class="category-description" id="categoryDescription">
+                            Software application development projects.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -156,11 +208,12 @@
                                 <th>Full Name</th>
                                 <th>Section</th>
                                 <th>Email</th>
+                                <th>Role</th>
                             </tr>
                         </thead>
                         <tbody id="teamMembersTable">
                             <tr class="no-members">
-                                <td colspan="4">
+                                <td colspan="5">
                                     <i class="fas fa-users"></i>
                                     <p>No team members added</p>
                                 </td>
@@ -184,8 +237,8 @@
                     <span id="lastUpdated">Not available</span>
                 </div>
                 <div class="submission-item">
-                    <label>Project Status:</label>
-                    <span class="status-badge" id="projectStatus">Pending</span>
+                    <label>Submission ID:</label>
+                    <span id="submissionId">Not available</span>
                 </div>
             </div>
         </section>
@@ -197,6 +250,10 @@
                     This is a view-only page displaying project information from QR code scan.
                 </p>
                 <div class="footer-actions">
+                    <button class="back-btn" onclick="window.history.back()">
+                        <i class="fas fa-arrow-left"></i>
+                        Go Back
+                    </button>
                     <button class="print-btn" onclick="window.print()">
                         <i class="fas fa-print"></i>
                         Print Details
@@ -221,7 +278,6 @@
         </div>
     </div>
 
-    
     <!-- ✅ FIXED: Relative JS path -->
     <script src="/Frontend/JAVASCRIPT/DisplayQrcode.js"></script>
 </body>
