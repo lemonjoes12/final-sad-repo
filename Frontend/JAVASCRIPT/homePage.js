@@ -62,87 +62,114 @@ class DynamicContentManager {
 
     
     // Function to load Mission & Vision template - ONLY when home button is clicked
-    async loadMissionVision() {
-        try {
-            console.log('🔍 Loading Mission & Vision template...');
-            
-            const missionVisionContainer = document.getElementById('missionVisionContainer');
-            if (!missionVisionContainer) {
-                console.error('❌ Mission Vision Container not found');
-                return;
-            }
+        async loadMissionVision() {
+            try {
+                console.log('🔍 Loading Mission & Vision template...');
+                
+                const missionVisionContainer = document.getElementById('missionVisionContainer');
+                if (!missionVisionContainer) {
+                    console.error('❌ Mission Vision Container not found');
+                    return;
+                }
 
-            // Show loading state
-            missionVisionContainer.innerHTML = `
-                <div class="loading-mission-vision">
-                    <i class="fas fa-spinner fa-spin"></i>
-                    <p>Loading Mission & Vision...</p>
-                </div>
-            `;
-
-            // Fetch the mission vision template
-            const response = await fetch('/Frontend/HTML/Home.html');
-            
-            if (!response.ok) {
-                throw new Error('Failed to load Mission & Vision template');
-            }
-
-            const htmlContent = await response.text();
-            
-            // Inject the template into the container
-            missionVisionContainer.innerHTML = htmlContent;
-            
-            console.log('✅ Mission & Vision template loaded successfully');
-            
-        } catch (error) {
-            console.error('❌ Error loading Mission & Vision:', error);
-            
-            const missionVisionContainer = document.getElementById('missionVisionContainer');
-            if (missionVisionContainer) {
+                // Show loading state
                 missionVisionContainer.innerHTML = `
-                    <div class="error-mission-vision">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        <h3>Unable to load Mission & Vision</h3>
-                        <p>Please try again later</p>
-                        <button onclick="dynamicContentManager.loadMissionVision()" class="retry-btn">
-                            <i class="fas fa-redo"></i> Retry
-                        </button>
+                    <div class="loading-mission-vision">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading Mission & Vision...</p>
                     </div>
                 `;
+
+                // Fetch the mission vision template
+                const response = await fetch('/Frontend/HTML/Home.html');
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load Mission & Vision template');
+                }
+
+                const htmlContent = await response.text();
+                
+                // Inject the template into the container
+                missionVisionContainer.innerHTML = htmlContent;
+                
+                console.log('✅ Mission & Vision template loaded successfully');
+                
+            } catch (error) {
+                console.error('❌ Error loading Mission & Vision:', error);
+                
+                const missionVisionContainer = document.getElementById('missionVisionContainer');
+                if (missionVisionContainer) {
+                    missionVisionContainer.innerHTML = `
+                        <div class="error-mission-vision">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Unable to load Mission & Vision</h3>
+                            <p>Please try again later</p>
+                            <button onclick="dynamicContentManager.loadMissionVision()" class="retry-btn">
+                                <i class="fas fa-redo"></i> Retry
+                            </button>
+                        </div>
+                    `;
+                }
             }
         }
-    }
 
 loadFormCSS(href) {
-    if ([...document.styleSheets].some(sheet => sheet.href && sheet.href.includes(href))) return;
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = href;
-    document.head.appendChild(link);
-    console.log('✅ Form CSS loaded:', href);
+    // Check if already loaded - STRICT CHECK para sa Form.css lang
+    const isFormCSS = href.includes('Form.css');
+    
+    if (isFormCSS) {
+        // Check if Form.css is already loaded
+        const existingFormCSS = document.querySelector('link[href*="Form.css"]');
+        if (existingFormCSS) return;
+        
+        // Create link element
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        
+        // Add data attribute to scope Form.css
+        link.setAttribute('data-css-scope', 'form-only');
+        
+        // Apply scoping to prevent affecting mission/vision
+        this.scopeFormCSS(link);
+        
+        document.head.appendChild(link);
+        console.log('✅ Form CSS loaded (scoped):', href);
+    } else {
+        // For non-Form CSS, load normally
+        if ([...document.styleSheets].some(sheet => sheet.href && sheet.href.includes(href))) return;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        document.head.appendChild(link);
+        console.log('✅ CSS loaded:', href);
+    }
 }
 
 
-    loadFormJS(src) {
-        return new Promise((resolve, reject) => {
-            if ([...document.scripts].some(s => s.src && s.src.includes(src))) {
-                resolve();
-                return;
+loadFormJS(src) {
+    return new Promise((resolve, reject) => {
+        if ([...document.scripts].some(s => s.src && s.src.includes(src))) {
+            resolve();
+            return;
+        }
+        const script = document.createElement('script');
+        script.src = src;
+        
+        // Add data attribute to identify form JS
+        script.setAttribute('data-js-scope', 'form-only');
+        
+        script.onload = () => {
+            console.log('✅ Form JS loaded:', src);
+            if (typeof window.initializeCapstoneForm === 'function') {
+                window.initializeCapstoneForm();
             }
-            const script = document.createElement('script');
-            script.src = src;
-            script.onload = () => {
-                console.log('✅ Form JS loaded:', src);
-                if (typeof window.initializeCapstoneForm === 'function') {
-                    window.initializeCapstoneForm();
-                }
-                resolve();
-            };
-            script.onerror = () => reject(new Error('Failed to load Form JS: ' + src));
-            document.body.appendChild(script);
-        });
-    }
-
+            resolve();
+        };
+        script.onerror = () => reject(new Error('Failed to load Form JS: ' + src));
+        document.body.appendChild(script);
+    });
+}
     // Function to load submission content
 async loadSubmissionContent() {
     const formContainer = document.getElementById('formContainer');
@@ -394,6 +421,9 @@ let dynamicContentManager;
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     dynamicContentManager = new DynamicContentManager();
+    
+    // Load Mission & Vision immediately on page load
+    dynamicContentManager.loadMissionVision();
 });
 
 

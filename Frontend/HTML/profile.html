@@ -21,103 +21,52 @@
   <body>
     <div class="dashboard-container">
       <!-- SIDEBAR -->
-      <aside class="sidebar">
-        <!-- Logo Section -->
-        <div class="sidebar-header">
-          <div class="logo-icon">
-            <img src="/Frontend/IMAGES/logo.png" class="actual-logo">
+     <aside class="sidebar">
+  
+  <!-- Logo Section -->
+  <div class="sidebar-header">
+    <div class="logo-icon">
+      <img src="/Frontend/IMAGES/logo.png" class="actual-logo">
+    </div>
+    <h1>E-Capstone</h1>
+  </div>
+
+  <!-- Navigation Menu -->
+  <nav class="menu">
+    <a href="/Frontend/HTML/homePage.html" class="menu-item active large">
+      <img src="/Frontend/IMAGES/HomeIcon.png" class="menu-icon" />
+      <span>Home</span>
+    </a>
+  </nav>
+
+  <!-- BOTTOM AREA -->
+  <div class="sidebar-footer">
+
+    <!-- Profile -->
+    <div class="profile-section">
+      <a href="#" class="profile-btn">
+        <div class="profile-info">
+          <img src="/Frontend/IMAGES/user.png" class="profile-pic" />
+          <div class="profile-texts">
+            <span class="profile-text">Profile Information</span>
+            <span class="profile-label">Admin</span>
           </div>
-          <h1>E-Capstone</h1>
         </div>
+      </a>
+    </div>
 
-        <!-- Search removed per request -->
+    <!-- Logout -->
+    <div class="profile-section">
+      <button id="logoutBtn" class="logout-btn">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </button>
+    </div>
 
-        <!-- Navigation Menu -->
-        <nav class="menu">
-          <!-- Home -->
-          <a href="/Frontend/HTML/homePage.html" class="menu-item active large">
-            <img src="/Frontend/IMAGES/HomeIcon.png" class="menu-icon" />
-            <span>Home</span>
-          </a>
+  </div>
 
-          <!-- Submission (Collapsible) -->
-          <div class="menu-item dropdown-toggle large">
-            <img src="/Frontend/IMAGES/MenuIcon.png" class="menu-icon">
-            <span>Submission</span>
-            <span class="triangle">&#9654;</span>
-          </div>
-
-          <div class="submenu">
-            <a href="/Frontend/HTML/Submission/applicationDevelopment.html" class="submenu-item">
-              <img src="/Frontend/IMAGES/AppdevIcon.png" class="submenu-icon">
-              Application Development
-            </a>
-            <a href="/Frontend/HTML/Submission/webApplication.html" class="submenu-item">
-              <img src="/Frontend/IMAGES/WebapplicaitonIcon.png" class="submenu-icon">
-              Web Application
-            </a>
-            <a href="/Frontend/HTML/Submission/gameDevelopment.html" class="submenu-item">
-              <img src="/Frontend//IMAGES/GamedevIcon.png" class="submenu-icon">
-              Game Development
-            </a>
-            <a href="/Frontend/HTML/Submission/internetofThings.html" class="submenu-item">
-              <img src="/Frontend/IMAGES/iot.png" class="submenu-icon">
-              Internet of Things
-            </a>
-          </div>
-
-          <!-- Management (Collapsible) -->
-          <div class="menu-item dropdown-toggle large">
-            <img src="/Frontend/IMAGES/MenuIcon.png" class="menu-icon">
-            <span>Management</span>
-            <span class="triangle">&#9654;</span>
-          </div>
-
-          <div class="submenu">
-            <a href="/Frontend/HTML/Management/AppdevData.html" class="submenu-item">
-              <img src="/Frontend/IMAGES/folder.png" class="submenu-icon" />
-              Application Development
-            </a>
-            <a href="/Frontend/HTML/Management/webappData.html" class="submenu-item">
-              <img src="/Frontend/IMAGES/folder.png" class="submenu-icon" />
-              Web Application
-            </a>
-            <a href="/Frontend/HTML/Management/gamedevData.html" class="submenu-item">
-              <img src="/Frontend/IMAGES/folder.png"class="submenu-icon" />
-              Game Development
-            </a>
-            <a href="/Frontend/HTML/Management/InternetofThingsData.html" class="submenu-item">
-              <img src="/Frontend/IMAGES/folder.png" class="submenu-icon" />
-              Internet of Things
-            </a>
-          </div>
-        </nav>
-
-        <!-- Profile Section (Bottom) -->
-        <div class="profile-section">
-          <a href="#" class="profile-btn">
-            <div class="profile-info">
-              <img
-                src="/Frontend/IMAGES/user.png"
-                alt="Profile Logo"
-                class="profile-pic"
-              />
-              <div class="profile-texts">
-                <span class="profile-text">Profile Information</span>
-                <span class="profile-label">Admin</span>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <!-- Replace this in homepage -->
-        <div class="profile-section">
-          <button id="logoutBtn" class="logout-btn">
-            <i class="fas fa-sign-out-alt"></i>
-            <span>Logout</span>
-          </button>
-        </div>
-      </aside>
+</aside>
+  
 
       <!-- MAIN CONTENT -->
       <main class="main-content">
