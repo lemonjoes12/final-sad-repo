@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const profileBtn = document.querySelector(".profile-btn");
     if (profileBtn) {
         profileBtn.addEventListener("click", () => {
-            window.location.href = "/Frontend/HTML/profile.html";
+            window.location.href = "HTML/profile.html";
         });
     }
 
@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const dashboard = document.querySelector(".dashboard-container");
         if (dashboard) dashboard.style.opacity = "0";
         setTimeout(() => {
-            window.location.href = "/Frontend/HTML/logIn.html";
+            window.location.href = "HTML/logIn.html";
         }, 200);
     }
 
@@ -172,7 +172,7 @@ document.addEventListener("DOMContentLoaded", () => {
         formData.append("profilePicture", editPhoto.files[0]);
     }
 
-    axios.post("http://localhost:8080/api/auth/change-profile", formData, {
+    axios.post("https://backend-repo-production-c13c.up.railway.app/api/auth/change-profile", formData, {
         headers: { "Content-Type": "multipart/form-data" },
         withCredentials: true // if using session
     })

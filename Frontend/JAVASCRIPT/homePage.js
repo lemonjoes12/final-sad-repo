@@ -81,7 +81,7 @@ class DynamicContentManager {
                 `;
 
                 // Fetch the mission vision template
-                const response = await fetch('/Frontend/HTML/Home.html');
+                const response = await fetch('HTML/Home.html');
                 
                 if (!response.ok) {
                     throw new Error('Failed to load Mission & Vision template');
@@ -186,7 +186,7 @@ async loadSubmissionContent() {
 
         // 1️⃣ Load HTML
         console.log('🔍 Fetching Form HTML...');
-        const htmlResponse = await fetch('/Frontend/HTML/Submission/Form.html');
+        const htmlResponse = await fetch('HTML/Submission/Form.html');
         if (!htmlResponse.ok) throw new Error(`Failed to load Form HTML: ${htmlResponse.status}`);
         const htmlContent = await htmlResponse.text();
         formContainer.innerHTML = htmlContent;
@@ -194,11 +194,11 @@ async loadSubmissionContent() {
 
         // 2️⃣ Load CSS dynamically
         console.log('🔍 Loading Form CSS...');
-        this.loadFormCSS('/Frontend/CSS/Submission/Form.css');
+        this.loadFormCSS('CSS/Submission/Form.css');
 
         // 3️⃣ Load JS dynamically
         console.log('🔍 Loading Form JS...');
-        await this.loadFormJS('/Frontend/JAVASCRIPT/Submission/Form.js');
+        await this.loadFormJS('JAVASCRIPT/Submission/Form.js');
 
         // 4️⃣ Confirm initialization
         if (typeof window.initializeCapstoneForm === 'function') {
@@ -284,7 +284,7 @@ async loadSubmissionContent() {
         if (profileBtn) {
             profileBtn.addEventListener("click", () => {
                 console.log('Profile clicked - redirecting to profile page');
-                window.location.href = "/Frontend/HTML/profile.html";
+                window.location.href = "HTML/profile.html";
             });
         }
     }
@@ -390,7 +390,7 @@ async loadSubmissionContent() {
             const dashboard = document.querySelector(".dashboard-container");
             if (dashboard) dashboard.style.opacity = "0";
             setTimeout(() => {
-                window.location.href = "/Frontend/HTML/logIn.html";
+                window.location.href = "index.html";
             }, 200);
         };
 

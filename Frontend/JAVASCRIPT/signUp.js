@@ -26,8 +26,8 @@ function togglePassword(id, icon) {
 
   input.type = isHidden ? "text" : "password";
   icon.src = isHidden 
-    ? "/Frontend/IMAGES/hide.png"
-    : "/Frontend/IMAGES/view.png";
+    ? "IMAGES/hide.png"
+    : "IMAGES/view.png";
 }
 
 // =====================
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       try {
           await axios.post(
-          "http://localhost:8080/api/auth/signup",
+          "https://backend-repo-production-c13c.up.railway.app/api/auth/signup",
           adminRequest,
           { withCredentials: true }
         );

@@ -8,7 +8,7 @@
 
 body {
   height: 100vh;
-  background: url("/Frontend/IMAGES/background.png") center/cover no-repeat;
+  background: url("../IMAGES/background.png") center/cover no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;

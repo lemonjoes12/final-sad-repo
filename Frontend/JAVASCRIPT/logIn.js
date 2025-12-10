@@ -70,7 +70,7 @@ function loginUser() {
   }
 
   axios.post(
-      "http://localhost:8080/api/auth/login",
+      "https://backend-repo-production-c13c.up.railway.app/api/auth/login",
       { email, password },
       { withCredentials: true } // Needed for Spring Boot session cookies
     )
@@ -117,8 +117,9 @@ function closePopup() {
 
 function goToHome() {
   closePopup();
-  window.location.href = "/Frontend/HTML/homePage.html";
+  window.location.href = "HTML/homePage.html";
 }
+
 
 // Close popup by clicking overlay
 document.addEventListener("click", (e) => {

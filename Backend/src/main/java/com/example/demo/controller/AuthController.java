@@ -19,8 +19,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = {"http://localhost:5501", "http://127.0.0.1:5501", "http://192.168.100.4:5501"}, allowCredentials = "true")
-public class AuthController {
+public class    AuthController {
     private final AuthService authService;
     private final ForgotPasswordService forgotPasswordService;
     private final ResetPasswordService resetPasswordService;

@@ -41,7 +41,7 @@ function initializeCapstoneForm() {
   
   // Load form JavaScript
   const script = document.createElement('script');
-  script.src = '/Frontend/JAVASCRIPT/Submission/Form.js';
+  script.src = 'JAVASCRIPT/Submission/Form.js';
   script.onload = function() {
     console.log('✅ Form JavaScript loaded');
     
@@ -72,7 +72,7 @@ function loadFormCSS() {
   if (!existingCSS) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/Frontend/CSS/Submission/Form.css';
+    link.href = 'CSS/Submission/Form.css';
     document.head.appendChild(link);
     console.log('✅ Form CSS loaded');
   }

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capstone Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f2f2;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .field {
+            margin-bottom: 15px;
+        }
+
+        .field label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .field span {
+            display: block;
+            color: #555;
+        }
+
+        .buttons {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .buttons button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .buttons button:hover {
+            background-color: #45a049;
+        }
+
+        .images, .softcopies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .images img {
+            max-width: 150px;
+            border-radius: 5px;
+        }
+
+        .softcopies a {
+            display: inline-block;
+            padding: 5px 10px;
+            background-color: #2196F3;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .softcopies a:hover {
+            background-color: #0b7dda;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Capstone Details</h1>
+
+        <div class="field">
+            <label>Title:</label>
+            <span id="title">Loading...</span>
+        </div>
+
+        <div class="field">
+            <label>Year:</label>
+            <span id="year">Loading...</span>
+        </div>
+
+        <div class="field">
+            <label>Abstract:</label>
+            <span id="abstract">Loading...</span>
+        </div>
+
+        <div class="field">
+            <label>Professor:</label>
+            <span id="professor">Loading...</span>
+        </div>
+
+        <div class="field">
+            <label>Category:</label>
+            <span id="category">Loading...</span>
+        </div>
+
+        <div class="field">
+            <label>Students:</label>
+            <span id="students">Loading...</span>
+        </div>
+
+        <div class="field">
+            <label>Pictures:</label>
+            <div class="images" id="pictures"></div>
+        </div>
+
+        <div class="field">
+            <label>Soft Copies:</label>
+            <div class="softcopies" id="softcopies"></div>
+        </div>
+
+        <div class="buttons">
+            <button onclick="alert('Edit button clicked!')">Edit</button>
+            <button onclick="alert('Download QR button clicked!')">Download QR</button>
+        </div>
+    </div>
+
+    <!-- Axios CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <script>
+        // Get the capstone ID from URL
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get("id");
+
+        if (id) {
+           axios.get(`http://192.168.100.4:8080/api/capstone/view-capstone/${id}`)
+                .then(response => {
+                    const data = response.data;
+                    document.getElementById("title").textContent = data.title;
+                    document.getElementById("year").textContent = data.year;
+                    document.getElementById("abstract").textContent = data.abstractDescription;
+                    document.getElementById("professor").textContent = data.professor;
+                    document.getElementById("category").textContent = data.category.name;
+                    document.getElementById("students").textContent = data.students.map(s => s.name + " (" + s.courseSection + ")").join(", ");
+
+                    const picturesDiv = document.getElementById("pictures");
+                    data.pictureUrl.forEach(url => {
+                        const img = document.createElement("img");
+                        img.src = url;
+                        picturesDiv.appendChild(img);
+                    });
+
+                    const softcopiesDiv = document.getElementById("softcopies");
+                    data.softcopyUrl.forEach(url => {
+                        const a = document.createElement("a");
+                        a.href = url;
+                        a.target = "_blank";
+                        a.textContent = "Download PDF";
+                        softcopiesDiv.appendChild(a);
+                    });
+                })
+                .catch(error => {
+                    console.error(error);
+                    alert("Failed to load capstone data!");
+                });
+        } else {
+            alert("No capstone ID provided in URL!");
+        }
+    </script>
+</body>
+</html>

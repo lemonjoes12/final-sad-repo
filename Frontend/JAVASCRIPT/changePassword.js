@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (confirmLogoutBtn) {
     confirmLogoutBtn.addEventListener("click", () => {
       // Perform logout action
-      window.location.href = "/Frontend/HTML/logIn.html";
+      window.location.href = "HTML/logIn.html";
     });
   }
 
@@ -45,10 +45,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const input = this.previousElementSibling;
       if (input.type === "password") {
         input.type = "text";
-        this.src = "/Frontend/IMAGES/hide.png";
+        this.src = "../IMAGES/hide.png";
       } else {
         input.type = "password";
-        this.src = "/Frontend/IMAGES/view.png";
+        this.src = "../IMAGES/view.png";
       }
     });
   });
@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
           successPopup.classList.add("show");
         } else {
           alert("Password changed successfully!");
-          window.location.href = "/Frontend/HTML/profile.html";
+          window.location.href = "HTML/profile.html";
         }
       }
     });
@@ -164,18 +164,18 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".toggle-password").forEach((icon) => {
         const input = icon.previousElementSibling;
         input.type = "password";
-        icon.src = "/Frontend/IMAGES/view.png";
+        icon.src = "IMAGES/view.png";
       });
 
       // Redirect to profile page
-      window.location.href = "/Frontend/HTML/profile.html";
+      window.location.href = "HTML/profile.html";
     });
   }
 
   // ===== Cancel button functionality =====
   if (cancelBtn) {
     cancelBtn.addEventListener("click", () => {
-      window.location.href = "/Frontend/HTML/profile.html";
+      window.location.href = "HTML/profile.html";
     });
   }
 

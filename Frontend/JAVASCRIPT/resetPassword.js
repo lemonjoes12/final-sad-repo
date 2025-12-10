@@ -8,8 +8,8 @@ function togglePassword(id, icon) {
 
   // update icon image
   icon.src = isHidden 
-    ? "/Frontend/IMAGES/hide.png"   // kapag nag-show
-    : "/Frontend/IMAGES/view.png";  // kapag nag-hide
+    ? "../IMAGES/hide.png"   // kapag nag-show
+    : "../IMAGES/view.png";  // kapag nag-hide
 }
 
 // ===== Success Popup Functions =====
@@ -32,7 +32,7 @@ function closeSuccessPopup() {
 function goToLogin() {
   // Close popup and redirect to login
   closeSuccessPopup();
-  window.location.href = '/Frontend/HTML/logIn.html';
+  window.location.href = '../index.html';
 }
 
 // ===== Verification Code - Numbers Only =====
@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
         alert('Passwords do not match');
         return;
       }
-       axios.post("http://localhost:8080/api/auth/resetPassword",{
+       axios.post("https://backend-repo-production-c13c.up.railway.app/api/auth/resetPassword",{
         code: verification,
         newPassword: newPass,
         confirmPassword: confirmPass

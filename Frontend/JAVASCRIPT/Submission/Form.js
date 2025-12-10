@@ -84,37 +84,44 @@ class CapstoneSubmissionForm {
         });
     }
 
-    setActiveCategory(category, buttons, displayElement, inputElement) {
-        // Remove active class from all buttons
-        buttons.forEach(btn => btn.classList.remove('active'));
-        
-        // Add active class to clicked button
-        const activeBtn = Array.from(buttons).find(btn => btn.getAttribute('data-category') === category);
-        if (activeBtn) {
-            activeBtn.classList.add('active');
-        }
+   setActiveCategory(category, buttons, displayElement, inputElement) {
+    // Remove active class from all buttons
+    buttons.forEach(btn => btn.classList.remove('active'));
 
-        // Update display text based on category
-        const categoryDisplayMap = {
-            'applicationDevelopment': 'Application Development',
-            'internetOfThings': 'Internet of Things',
-            'gameDevelopment': 'Game Development',
-            'webApplication': 'Web Application'
-        };
-
-        if (displayElement) {
-            displayElement.textContent = categoryDisplayMap[category] || 'Select a category above';
-        }
-
-        // Update hidden input value
-        if (inputElement) {
-            inputElement.value = category;
-        }
-
-        this.currentCategory = category;
-        console.log(`✅ Category switched to: ${category}`);
+    // Add active class to clicked button
+    const activeBtn = Array.from(buttons).find(btn => btn.getAttribute('data-category') === category);
+    if (activeBtn) {
+        activeBtn.classList.add('active');
     }
 
+    // Update display text
+    const categoryDisplayMap = {
+        'applicationDevelopment': 'Application Development',
+        'internetOfThings': 'Internet of Things',
+        'gameDevelopment': 'Game Development',
+        'webApplication': 'Web Application'
+    };
+    if (displayElement) {
+        displayElement.textContent = categoryDisplayMap[category] || 'Select a category above';
+    }
+
+    // Map category to numeric ID for backend
+    const categoryIdMap = {
+        'applicationDevelopment': 1,
+        'internetOfThings': 2,
+        'gameDevelopment': 3,
+        'webApplication': 4
+    };
+    if (inputElement) {
+        inputElement.value = categoryIdMap[category] || "";
+    }
+
+    this.currentCategory = inputElement.value; // store numeric ID
+    console.log(`✅ Category switched to ID: ${inputElement.value}`);
+}
+
+
+    
     // ===== MEMBER MANAGEMENT =====
     initializeMembersTable() {
         // Initialize members table body
@@ -201,7 +208,7 @@ class CapstoneSubmissionForm {
             <td>${this.escapeHtml(email)}</td>
             <td>
                 <button type="button" class="remove-member-btn image-btn" title="Remove member">
-                    <img src="/Frontend/IMAGES/delete.png" alt="Delete">
+                    <img src="IMAGES/delete.png" alt="Delete">
                 </button>
             </td>
         `;
@@ -609,40 +616,78 @@ class CapstoneSubmissionForm {
         this.closeSubmitPopup();
         
         // Simulate form submission (replace with actual API call if needed)
-        const submissionSuccessful = await this.simulateFormSubmission();
+        const response = await this.simulateFormSubmission();
         
-        if (submissionSuccessful) {
-            // Generate project data
-            const projectData = this.generateProjectData();
-            this.lastSubmittedProjectData = projectData;
-            
-            console.log("📊 Project data generated:", projectData);
-            
-            // Update submit button to show success
+        if(response) {
+            console.log("✅ Form submitted successfully", response);
+
             this.updateSubmitButtonToSuccess();
-            
-            // Directly generate and show QR code
-            await this.generateQRCode(projectData);
-            
-            console.log("✅ QR code generated directly after submission");
-        } else {
-            this.showValidationError("Form submission failed. Please try again.");
-        }
+
+            const  QrBase64 = response.qrCodeBase64;
+
+            this.openQRPopup(QrBase64);
+
+            console.log("✅ QR code displayed directly after submission");
+             } else {
+        this.showValidationError("Form submission failed. Please try again.");
+    }
+    }
+async simulateFormSubmission() {
+
+    const filesInput = document.getElementById("projPdfUpload");
+    const picturesInput = document.getElementById("projPicsUpload");
+
+    const pictures = Array.from(picturesInput?.files || []);
+    const files = Array.from(filesInput?.files || []);
+
+    const projectData = this.generateProjectData(); // JSON data
+
+    // ❗ FIX: Validate category & year so they don't become NaN → scientific notation
+    if (isNaN(projectData.categoryId)) {
+        console.error("❌ Invalid categoryId (NaN) — fix your dropdown value.");
+        alert("Please select a valid category.");
+        return false;
     }
 
-    simulateFormSubmission() {
-        return new Promise((resolve) => {
-            console.log("📝 Simulating form submission...");
-            
-            // Simulate API call delay
-            setTimeout(() => {
-                // In real implementation, this would be an actual API call
-                // For demo purposes, we'll assume success
-                console.log("✅ Form submission successful!");
-                resolve(true);
-            }, 500);
-        });
+    if (isNaN(projectData.year)) {
+        console.error("❌ Invalid year (NaN).");
+        alert("Year must be a valid number.");
+        return false;
     }
+
+    const formData = new FormData();
+
+    // ✔ Correct way to send JSON inside multipart
+    formData.append(
+        "capstoneRequest",
+        new Blob([JSON.stringify(projectData)], { type: "application/json" })
+    );
+
+    // ✔ Pictures
+    pictures.forEach(pic => formData.append("pictures", pic));
+
+    // ✔ Files (PDF, docx, etc.)
+    files.forEach(file => formData.append("files", file));
+
+    try {
+        const response = await axios.post(
+            "https://backend-repo-production-c13c.up.railway.app/api/capstone/submitCapstone",
+            formData,
+            {
+                withCredentials: true, 
+                headers: { "Content-Type": "multipart/form-data" }
+            }
+        );
+
+        console.log("✅ API Success:", response.data);
+        return response.data;
+
+    } catch (error) {
+        console.error("❌ API Error:", error);
+        return false;
+    }
+}
+
 
     updateSubmitButtonToSuccess() {
         const submitProjectBtn = document.getElementById("btnSubmitProject");
@@ -824,15 +869,29 @@ class CapstoneSubmissionForm {
         console.log("📋 Submit popup closed");
     }
 
-    openQRPopup() {
-        const qrPopup = document.getElementById("popQrCode");
-        if (!qrPopup) return;
-        qrPopup.classList.add("show");
-        qrPopup.setAttribute("aria-hidden", "false");
-        this.enableFocusTrapFor(qrPopup);
-        
-        console.log("🔷 QR popup opened");
-    }
+   openQRPopup(qrBase64) {
+    const qrBox = document.getElementById("qrCodeBox");
+    if (!qrBox) return;
+
+    // Clear previous QR if any
+    qrBox.innerHTML = "";
+
+    // Create <img> and set src as data URI
+    const img = document.createElement("img");
+    img.src = qrBase64.startsWith("data:image") ? qrBase64 : `data:image/png;base64,${qrBase64}`;
+    img.alt = "QR Code";
+    img.style.width = "400px"; // adjust as needed
+    img.style.height = "400px";
+
+    qrBox.appendChild(img);
+
+    // Show the popup
+    const qrPopup = document.getElementById("popQrCode");
+    qrPopup.classList.add("show");
+    qrPopup.setAttribute("aria-hidden", "false");
+}
+
+
 
     closeQRPopup() {
         const qrPopup = document.getElementById("popQrCode");
@@ -1149,37 +1208,40 @@ class CapstoneSubmissionForm {
         console.log("🧹 Form cleared successfully");
     }
 
-    generateProjectData() {
-        const title = document.getElementById("projTitle")?.value || "Untitled";
-        const professor = document.getElementById("projProfessor")?.value || "Unknown";
-        const year = Number(document.getElementById("projYear")?.value) || new Date().getFullYear();
-        const abstract = document.getElementById("projAbstract")?.value || "No abstract";
-        const status = document.getElementById("projectStatus")?.value || "PENDING";
-        const category = this.currentCategory || "applicationDevelopment";
+   generateProjectData() {
+    const title = document.getElementById("projTitle")?.value || "Untitled";
+    const professor = document.getElementById("projProfessor")?.value || "Unknown";
+    const year = Number(document.getElementById("projYear")?.value) || new Date().getFullYear();
+    const abstract = document.getElementById("projAbstract")?.value || "No abstract";
+    const status = document.getElementById("projectStatus")?.value || "PENDING";
 
-        const students = [];
-        const rows = document.querySelectorAll("#membersTableBody tr");
-        rows.forEach((row) => {
-            const cells = row.querySelectorAll("td");
-            if (cells.length >= 4) {
-                students.push({
-                    name: cells[1].textContent.trim(),
-                    courseSection: cells[2].textContent.trim(),
-                    email: cells[3].textContent.trim()
-                });
-            }
-        });
+    // Assume you have a select input for category with value = category ID (integer)
+    const categorySelect = document.getElementById("projectCategory"); 
+    const categoryId = categorySelect ? parseInt(categorySelect.value) : 1; // default ID if not set
 
-        return {
-            title,
-            year,
-            abstractDescription: abstract,
-            professor,
-            capstoneStatus: status,
-            category: category,
-            students
-        };
-    }
+    const students = [];
+    const rows = document.querySelectorAll("#membersTableBody tr");
+    rows.forEach((row) => {
+        const cells = row.querySelectorAll("td");
+        if (cells.length >= 4) {
+            students.push({
+                name: cells[1].textContent.trim(),
+                courseSection: cells[2].textContent.trim(),
+                email: cells[3].textContent.trim()
+            });
+        }
+    });
+
+    return {
+        title,
+        year,
+        abstractDescription: abstract,
+        professor,
+        capstoneStatus: status,
+        categoryId, // send integer ID
+        students
+    };
+}
 
     generateAccessibleURL(projectData) {
         const ip = "192.168.100.58";
@@ -1195,7 +1257,7 @@ class CapstoneSubmissionForm {
             id: projectData.id
         };
         const encoded = encodeURIComponent(JSON.stringify(compressed));
-        return `http://${ip}:${port}/Frontend/HTML/DisplayQrCode.html?data=${encoded}`;
+        return `http://${ip}:${port}/HTML/DisplayQrCode.html?data=${encoded}`;
     }
 
     // ===== FOCUS TRAP MANAGEMENT =====

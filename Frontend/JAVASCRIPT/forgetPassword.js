@@ -18,7 +18,7 @@ document.getElementById('forgotForm').addEventListener('submit', function(event)
 
   // Send request to server to check email
   axios.post(
-    "http://localhost:8080/api/auth/forgotPassword",
+    "https://backend-repo-production-c13c.up.railway.app/api/auth/forgotPassword",
     { email },
     { withCredentials: true }
   )
